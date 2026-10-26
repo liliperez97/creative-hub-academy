@@ -368,6 +368,23 @@ export type Database = {
       [_ in never]: never
     }
     Functions: {
+      admin_student_profiles: {
+        Args: never
+        Returns: {
+          bio: string
+          created_at: string
+          email: string
+          full_name: string
+          id: string
+          name: string
+        }[]
+        SetofOptions: {
+          from: "*"
+          to: "profiles"
+          isOneToOne: false
+          isSetofReturn: true
+        }
+      }
       course_access: { Args: { cid: string }; Returns: boolean }
       has_role: {
         Args: {
