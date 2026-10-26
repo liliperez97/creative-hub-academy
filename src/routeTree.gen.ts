@@ -10,33 +10,184 @@
 
 import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
+import { Route as AuthenticatedRouteRouteImport } from './routes/_authenticated/route'
+import { Route as LoginRouteImport } from './routes/login'
+import { Route as ResetPasswordRouteImport } from './routes/reset-password'
+import { Route as AuthenticatedAdminRouteImport } from './routes/_authenticated/admin'
+import { Route as CursosSlugRouteImport } from './routes/cursos.$slug'
+import { Route as DemoRoleRouteImport } from './routes/demo.$role'
+import { Route as AuthenticatedAdminIndexRouteImport } from './routes/_authenticated/admin.index'
+import { Route as AuthenticatedAdminAlumnosRouteImport } from './routes/_authenticated/admin.alumnos'
+import { Route as AuthenticatedAdminVentasRouteImport } from './routes/_authenticated/admin.ventas'
+import { Route as AuthenticatedMiCuentaIndexRouteImport } from './routes/_authenticated/mi-cuenta.index'
+import { Route as AuthenticatedMiCuentaSlugRouteImport } from './routes/_authenticated/mi-cuenta.$slug'
+import { Route as AuthenticatedAdminCursosIdRouteImport } from './routes/_authenticated/admin.cursos.$id'
 
 const IndexRoute = IndexRouteImport.update({
   id: '/',
   path: '/',
   getParentRoute: () => rootRouteImport,
 } as any)
+const AuthenticatedRouteRoute = AuthenticatedRouteRouteImport.update({
+  id: '/_authenticated',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const LoginRoute = LoginRouteImport.update({
+  id: '/login',
+  path: '/login',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ResetPasswordRoute = ResetPasswordRouteImport.update({
+  id: '/reset-password',
+  path: '/reset-password',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const AuthenticatedAdminRoute = AuthenticatedAdminRouteImport.update({
+  id: '/admin',
+  path: '/admin',
+  getParentRoute: () => AuthenticatedRouteRoute,
+} as any)
+const CursosSlugRoute = CursosSlugRouteImport.update({
+  id: '/cursos/$slug',
+  path: '/cursos/$slug',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const DemoRoleRoute = DemoRoleRouteImport.update({
+  id: '/demo/$role',
+  path: '/demo/$role',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const AuthenticatedAdminIndexRoute = AuthenticatedAdminIndexRouteImport.update({
+  id: '/',
+  path: '/',
+  getParentRoute: () => AuthenticatedAdminRoute,
+} as any)
+const AuthenticatedAdminAlumnosRoute =
+  AuthenticatedAdminAlumnosRouteImport.update({
+    id: '/alumnos',
+    path: '/alumnos',
+    getParentRoute: () => AuthenticatedAdminRoute,
+  } as any)
+const AuthenticatedAdminVentasRoute =
+  AuthenticatedAdminVentasRouteImport.update({
+    id: '/ventas',
+    path: '/ventas',
+    getParentRoute: () => AuthenticatedAdminRoute,
+  } as any)
+const AuthenticatedMiCuentaIndexRoute =
+  AuthenticatedMiCuentaIndexRouteImport.update({
+    id: '/mi-cuenta/',
+    path: '/mi-cuenta/',
+    getParentRoute: () => AuthenticatedRouteRoute,
+  } as any)
+const AuthenticatedMiCuentaSlugRoute =
+  AuthenticatedMiCuentaSlugRouteImport.update({
+    id: '/mi-cuenta/$slug',
+    path: '/mi-cuenta/$slug',
+    getParentRoute: () => AuthenticatedRouteRoute,
+  } as any)
+const AuthenticatedAdminCursosIdRoute =
+  AuthenticatedAdminCursosIdRouteImport.update({
+    id: '/cursos/$id',
+    path: '/cursos/$id',
+    getParentRoute: () => AuthenticatedAdminRoute,
+  } as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
+  '/login': typeof LoginRoute
+  '/reset-password': typeof ResetPasswordRoute
+  '/admin': typeof AuthenticatedAdminRouteWithChildren
+  '/cursos/$slug': typeof CursosSlugRoute
+  '/demo/$role': typeof DemoRoleRoute
+  '/admin/alumnos': typeof AuthenticatedAdminAlumnosRoute
+  '/admin/ventas': typeof AuthenticatedAdminVentasRoute
+  '/mi-cuenta/$slug': typeof AuthenticatedMiCuentaSlugRoute
+  '/admin/': typeof AuthenticatedAdminIndexRoute
+  '/mi-cuenta/': typeof AuthenticatedMiCuentaIndexRoute
+  '/admin/cursos/$id': typeof AuthenticatedAdminCursosIdRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
+  '/login': typeof LoginRoute
+  '/reset-password': typeof ResetPasswordRoute
+  '/cursos/$slug': typeof CursosSlugRoute
+  '/demo/$role': typeof DemoRoleRoute
+  '/admin/alumnos': typeof AuthenticatedAdminAlumnosRoute
+  '/admin/ventas': typeof AuthenticatedAdminVentasRoute
+  '/mi-cuenta/$slug': typeof AuthenticatedMiCuentaSlugRoute
+  '/admin': typeof AuthenticatedAdminIndexRoute
+  '/mi-cuenta': typeof AuthenticatedMiCuentaIndexRoute
+  '/admin/cursos/$id': typeof AuthenticatedAdminCursosIdRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
+  '/_authenticated': typeof AuthenticatedRouteRouteWithChildren
+  '/login': typeof LoginRoute
+  '/reset-password': typeof ResetPasswordRoute
+  '/_authenticated/admin': typeof AuthenticatedAdminRouteWithChildren
+  '/cursos/$slug': typeof CursosSlugRoute
+  '/demo/$role': typeof DemoRoleRoute
+  '/_authenticated/admin/alumnos': typeof AuthenticatedAdminAlumnosRoute
+  '/_authenticated/admin/ventas': typeof AuthenticatedAdminVentasRoute
+  '/_authenticated/mi-cuenta/$slug': typeof AuthenticatedMiCuentaSlugRoute
+  '/_authenticated/admin/': typeof AuthenticatedAdminIndexRoute
+  '/_authenticated/mi-cuenta/': typeof AuthenticatedMiCuentaIndexRoute
+  '/_authenticated/admin/cursos/$id': typeof AuthenticatedAdminCursosIdRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
-  fullPaths: '/'
+  fullPaths:
+    | '/'
+    | '/login'
+    | '/reset-password'
+    | '/admin'
+    | '/cursos/$slug'
+    | '/demo/$role'
+    | '/admin/alumnos'
+    | '/admin/ventas'
+    | '/mi-cuenta/$slug'
+    | '/admin/'
+    | '/mi-cuenta/'
+    | '/admin/cursos/$id'
   fileRoutesByTo: FileRoutesByTo
-  to: '/'
-  id: '__root__' | '/'
+  to:
+    | '/'
+    | '/login'
+    | '/reset-password'
+    | '/cursos/$slug'
+    | '/demo/$role'
+    | '/admin/alumnos'
+    | '/admin/ventas'
+    | '/mi-cuenta/$slug'
+    | '/admin'
+    | '/mi-cuenta'
+    | '/admin/cursos/$id'
+  id:
+    | '__root__'
+    | '/'
+    | '/_authenticated'
+    | '/login'
+    | '/reset-password'
+    | '/_authenticated/admin'
+    | '/cursos/$slug'
+    | '/demo/$role'
+    | '/_authenticated/admin/alumnos'
+    | '/_authenticated/admin/ventas'
+    | '/_authenticated/mi-cuenta/$slug'
+    | '/_authenticated/admin/'
+    | '/_authenticated/mi-cuenta/'
+    | '/_authenticated/admin/cursos/$id'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
+  AuthenticatedRouteRoute: typeof AuthenticatedRouteRouteWithChildren
+  LoginRoute: typeof LoginRoute
+  ResetPasswordRoute: typeof ResetPasswordRoute
+  CursosSlugRoute: typeof CursosSlugRoute
+  DemoRoleRoute: typeof DemoRoleRoute
 }
 
 declare module '@tanstack/react-router' {
@@ -48,11 +199,132 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof IndexRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/_authenticated': {
+      id: '/_authenticated'
+      path: ''
+      fullPath: '/'
+      preLoaderRoute: typeof AuthenticatedRouteRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/login': {
+      id: '/login'
+      path: '/login'
+      fullPath: '/login'
+      preLoaderRoute: typeof LoginRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/reset-password': {
+      id: '/reset-password'
+      path: '/reset-password'
+      fullPath: '/reset-password'
+      preLoaderRoute: typeof ResetPasswordRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/_authenticated/admin': {
+      id: '/_authenticated/admin'
+      path: '/admin'
+      fullPath: '/admin'
+      preLoaderRoute: typeof AuthenticatedAdminRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
+    '/cursos/$slug': {
+      id: '/cursos/$slug'
+      path: '/cursos/$slug'
+      fullPath: '/cursos/$slug'
+      preLoaderRoute: typeof CursosSlugRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/demo/$role': {
+      id: '/demo/$role'
+      path: '/demo/$role'
+      fullPath: '/demo/$role'
+      preLoaderRoute: typeof DemoRoleRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/_authenticated/admin/': {
+      id: '/_authenticated/admin/'
+      path: '/'
+      fullPath: '/admin/'
+      preLoaderRoute: typeof AuthenticatedAdminIndexRouteImport
+      parentRoute: typeof AuthenticatedAdminRoute
+    }
+    '/_authenticated/admin/alumnos': {
+      id: '/_authenticated/admin/alumnos'
+      path: '/alumnos'
+      fullPath: '/admin/alumnos'
+      preLoaderRoute: typeof AuthenticatedAdminAlumnosRouteImport
+      parentRoute: typeof AuthenticatedAdminRoute
+    }
+    '/_authenticated/admin/ventas': {
+      id: '/_authenticated/admin/ventas'
+      path: '/ventas'
+      fullPath: '/admin/ventas'
+      preLoaderRoute: typeof AuthenticatedAdminVentasRouteImport
+      parentRoute: typeof AuthenticatedAdminRoute
+    }
+    '/_authenticated/mi-cuenta/': {
+      id: '/_authenticated/mi-cuenta/'
+      path: '/mi-cuenta'
+      fullPath: '/mi-cuenta/'
+      preLoaderRoute: typeof AuthenticatedMiCuentaIndexRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
+    '/_authenticated/mi-cuenta/$slug': {
+      id: '/_authenticated/mi-cuenta/$slug'
+      path: '/mi-cuenta/$slug'
+      fullPath: '/mi-cuenta/$slug'
+      preLoaderRoute: typeof AuthenticatedMiCuentaSlugRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
+    '/_authenticated/admin/cursos/$id': {
+      id: '/_authenticated/admin/cursos/$id'
+      path: '/cursos/$id'
+      fullPath: '/admin/cursos/$id'
+      preLoaderRoute: typeof AuthenticatedAdminCursosIdRouteImport
+      parentRoute: typeof AuthenticatedAdminRoute
+    }
   }
 }
 
+interface AuthenticatedAdminRouteChildren {
+  AuthenticatedAdminAlumnosRoute: typeof AuthenticatedAdminAlumnosRoute
+  AuthenticatedAdminVentasRoute: typeof AuthenticatedAdminVentasRoute
+  AuthenticatedAdminIndexRoute: typeof AuthenticatedAdminIndexRoute
+  AuthenticatedAdminCursosIdRoute: typeof AuthenticatedAdminCursosIdRoute
+}
+
+const AuthenticatedAdminRouteChildren: AuthenticatedAdminRouteChildren = {
+  AuthenticatedAdminAlumnosRoute: AuthenticatedAdminAlumnosRoute,
+  AuthenticatedAdminVentasRoute: AuthenticatedAdminVentasRoute,
+  AuthenticatedAdminIndexRoute: AuthenticatedAdminIndexRoute,
+  AuthenticatedAdminCursosIdRoute: AuthenticatedAdminCursosIdRoute,
+}
+
+const AuthenticatedAdminRouteWithChildren =
+  AuthenticatedAdminRoute._addFileChildren(AuthenticatedAdminRouteChildren)
+
+interface AuthenticatedRouteRouteChildren {
+  AuthenticatedAdminRoute: typeof AuthenticatedAdminRouteWithChildren
+  AuthenticatedMiCuentaSlugRoute: typeof AuthenticatedMiCuentaSlugRoute
+  AuthenticatedMiCuentaIndexRoute: typeof AuthenticatedMiCuentaIndexRoute
+}
+
+const AuthenticatedRouteRouteChildren: AuthenticatedRouteRouteChildren = {
+  AuthenticatedAdminRoute: AuthenticatedAdminRouteWithChildren,
+  AuthenticatedMiCuentaSlugRoute: AuthenticatedMiCuentaSlugRoute,
+  AuthenticatedMiCuentaIndexRoute: AuthenticatedMiCuentaIndexRoute,
+}
+
+const AuthenticatedRouteRouteWithChildren =
+  AuthenticatedRouteRoute._addFileChildren(AuthenticatedRouteRouteChildren)
+
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
+  AuthenticatedRouteRoute: AuthenticatedRouteRouteWithChildren,
+  LoginRoute: LoginRoute,
+  ResetPasswordRoute: ResetPasswordRoute,
+  CursosSlugRoute: CursosSlugRoute,
+  DemoRoleRoute: DemoRoleRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)

@@ -8,3 +8,5 @@
 > Commits you push to the connected branch sync back to Lovable and show up in
 > the editor, so keep the branch in a working state.
 <!-- LOVABLE:END -->
+
+The app source was imported from the user's ZIP (creative-academy-hub-main). Keep the Lovable-generated Supabase integration files (`integrations/supabase/client.ts` with brokeredPreviewStorage, `client.server.ts`, `auth-middleware.ts`); `auth-attacher.ts` comes from the import and supplies the bearer-token function middleware in `src/start.ts`.
