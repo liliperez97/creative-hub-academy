@@ -10,3 +10,7 @@
 <!-- LOVABLE:END -->
 
 The app source was imported from the user's ZIP (creative-academy-hub-main). Keep the Lovable-generated Supabase integration files (`integrations/supabase/client.ts` with brokeredPreviewStorage, `client.server.ts`, `auth-middleware.ts`); `auth-attacher.ts` comes from the import and supplies the bearer-token function middleware in `src/start.ts`.
+
+- Fetch the administrative student roster through `admin_student_profiles()` so Supabase excludes administrator accounts without broadening role-table visibility.
+- Generate new persisted course keys through `courseTitleId`, insert new courses rather than overwriting a collision, and keep existing keys stable on title edits to preserve links and materials.
+- Resolve catalog presentation defaults by slug; preserve existing course JSON on saves because legacyCourseId authorizes previously uploaded material paths after course-key migration.

@@ -13,7 +13,7 @@ type LessonRow = Database['public']['Tables']['lessons']['Row'];
 // El temario sale de las tablas course_sections y lessons; courses.data guarda solo
 // datos de presentación (tagline, profesor, entregables...). COURSES aporta valores por defecto.
 function shape(row: CourseRow, sections: SectionRow[], lessons: LessonRow[]): Course {
-  const base = COURSES.find((c) => c.id === row.id);
+  const base = COURSES.find((c) => c.slug === row.slug);
   const saved = (row.data ?? {}) as unknown as Partial<Course>;
   const modules: Module[] = sections
     .filter((s) => s.course_id === row.id)
@@ -40,7 +40,7 @@ function shape(row: CourseRow, sections: SectionRow[], lessons: LessonRow[]): Co
     category: row.category as Course['category'],
     price: Number(row.price),
     status: row.status as Course['status'],
-    cover: saved.cover ?? courseCover(row.id),
+    cover: saved.cover ?? base?.cover ?? courseCover(row.id),
     updatedAt: row.updated_at,
   };
 }
@@ -104,6 +104,7 @@ const lessonSchema = z.object({
   body: z.string().max(10000).optional(),
 });
 const courseSchema = z.object({
+  isNew: z.boolean().default(false),
   id: z.string().min(1).max(100),
   slug: z.string().regex(/^[a-z0-9-]+$/).max(250),
   title: z.string().trim().min(1).max(200),
@@ -126,11 +127,13 @@ export const saveCourse = createServerFn({ method: 'POST' })
     const db = context.supabase;
     const { data: admin } = await db.rpc('has_role', { _user_id: context.userId, _role: 'admin' });
     if (!admin) throw new Error('No autorizado');
-    const { id, slug, title, category, price, status, modules, ...details } = data;
+    const { id, slug, title, category, price, status, modules, isNew, ...details } = data;
+    const { data: previous, error: readError } = await db.from('courses').select('data').eq('id', id).maybeSingle();
+    if (readError) throw new Error('No se pudo comprobar el curso');
+    const previousDetails = previous?.data && typeof previous.data === 'object' && !Array.isArray(previous.data) ? previous.data : {};
+    const row = { id, slug, title, category, price, status, data: { ...previousDetails, ...details }, updated_at: new Date().toISOString() };
 
-    const { error } = await db
-      .from('courses')
-      .upsert({ id, slug, title, category, price, status, data: details, updated_at: new Date().toISOString() });
+    const { error } = isNew ? await db.from('courses').insert(row) : await db.from('courses').upsert(row);
     if (error) throw new Error('No se pudo guardar el curso');
 
     // Temario: primero secciones, luego lecciones (pueden cambiar de sección) y por último lo eliminado.
