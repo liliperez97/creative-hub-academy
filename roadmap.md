@@ -1,0 +1,3 @@
+- [ ] Excluir las cuentas administradoras del listado real de Alumnado desde Supabase.
+- [ ] Cambiar los identificadores actuales de cursos a nombres relacionados con el título, conservando sus relaciones.
+- [ ] Generar identificadores relacionados con el título para los cursos nuevos y comprobar las reglas.
