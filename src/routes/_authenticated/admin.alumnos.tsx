@@ -45,6 +45,7 @@ function Students() {
       <div className="grid size-16 shrink-0 place-items-center rounded-full bg-accent font-display text-2xl text-accent-foreground">{student.name.split(' ').map(n => n[0]).slice(0, 2).join('') || 'A'}</div>
       <div className="min-w-0"><h1 className="text-4xl">{student.name || 'Sin nombre'}</h1><a className="mt-2 flex items-center gap-2 break-all text-sm text-muted-foreground" href={`mailto:${student.email}`}><Mail className="size-4 shrink-0" />{student.email}</a></div>
     </div>
+    {student.bio && <p className="mt-5 max-w-2xl whitespace-pre-wrap text-sm leading-relaxed text-muted-foreground">{student.bio}</p>}
     <div className="mt-8 grid grid-cols-2 gap-6 lg:grid-cols-4">{[
       ['Cursos adquiridos', enrollments.filter(e => e.payment_status === 'paid').length],
       ['Cursos activos', enrollments.filter(canAccess).length],

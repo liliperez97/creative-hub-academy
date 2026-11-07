@@ -15,3 +15,5 @@ The app source was imported from the user's ZIP (creative-academy-hub-main). Kee
 - Generate new persisted course keys through `courseTitleId`, insert new courses rather than overwriting a collision, and keep existing keys stable on title edits to preserve links and materials.
 - Resolve catalog presentation defaults by slug; preserve existing course JSON on saves because legacyCourseId authorizes previously uploaded material paths after course-key migration.
 - Apply the curated course cover set by slug in the catalog's presentation selector so public and signed-in views share imagery without changing persisted course data.
+- Use Embla for the featured-course carousel to support touch dragging, looping and accessible arrow controls.
+- Keep administrative student details as a full-page view within Alumnado with separate learning, access and support tabs; derive progress from unique existing lesson IDs rather than synthetic activity.
