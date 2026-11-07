@@ -3,7 +3,7 @@ import ilustracion from "@/assets/pastel-illustration-fox.jpg";
 import motion from "@/assets/pastel-motion.jpg";
 import diseno from "@/assets/pastel-graphic.jpg";
 import naming from "@/assets/pastel-naming.jpg";
-import logoAnimado from "@/assets/pastel-logo-motion.jpg";
+import logoAnimado from "@/assets/pastel-logo-motion-screen.jpg";
 
 export type Category = "diseno" | "branding" | "ilustracion" | "motion";
 export const CATEGORIES: { id: Category | "all"; label: string }[] = [
