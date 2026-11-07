@@ -153,7 +153,7 @@ export function CourseCard({ course }: { course: Course }) {
           height={1024}
           className="course-portrait-image"
         />
-      </div>
+        <div className="course-portrait-frost" aria-hidden="true" />
         <div className="course-portrait-heading">
           <p className="eyebrow">{categoryLabel(course.category)}</p>
           <h3>
@@ -177,6 +177,7 @@ export function CourseCard({ course }: { course: Course }) {
             </Link>
           </Button>
         </div>
+      </div>
       <p className="mt-4 line-clamp-2 text-sm text-muted-foreground">{course.tagline}</p>
     </article>
   );
