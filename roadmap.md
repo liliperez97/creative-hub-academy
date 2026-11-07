@@ -18,5 +18,5 @@
 - [x] Incorporar cinco imágenes ilustradas distintas para profesores y renovar la imagen de acceso.
 - [x] Cambiar el carrusel a tarjetas pequeñas superpuestas sin recuadro blanco en títulos.
 - [x] Verificar imágenes y navegación en 390, 575 y 1280 px; sin desbordamientos ni errores, flechas e imagen del profesor comprobadas.
-- [ ] Eliminar el carrusel de imágenes de la portada.
-- [ ] Cambiar únicamente el diseño dentro del ordenador de Animación de logotipos y verificar la imagen.
+- [x] Eliminar el carrusel de imágenes de la portada; verificado en ordenador y móvil.
+- [x] Cambiar únicamente el diseño dentro del ordenador de Animación de logotipos y verificar la imagen.
