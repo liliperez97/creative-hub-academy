@@ -161,6 +161,7 @@ export function CourseCard({ course }: { course: Course }) {
               {course.title}
             </Link>
           </h3>
+          <p className="course-portrait-description">{course.tagline}</p>
           <span className="mt-3 inline-flex items-center gap-1 text-xs">
             <Star className="size-3 fill-on-image" />
             {course.rating ?? 4.8} · {course.modules.length} módulos · {courseHours(course)}
@@ -178,7 +179,6 @@ export function CourseCard({ course }: { course: Course }) {
           </Button>
         </div>
       </div>
-      <p className="mt-4 line-clamp-2 text-sm text-muted-foreground">{course.tagline}</p>
     </article>
   );
 }
