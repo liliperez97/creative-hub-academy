@@ -4,3 +4,5 @@
 - [x] Compactar el título de inicio para mostrar cursos sin desplazarse.
 - [x] Rediseñar las 12 portadas con un estilo limpio, minimalista y creativo, coherente con cada curso.
 - [x] Verificar el inicio, filtros y página de curso en ordenador y móvil; sin errores ni desbordamiento horizontal.
+- [ ] Sustituir las 12 ilustraciones por fotografía editorial de procesos creativos según la nueva referencia.
+- [ ] Recuperar tarjetas verticales con imagen completa y degradado difuminado; comprobar ordenador y móvil.
