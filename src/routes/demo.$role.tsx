@@ -13,8 +13,8 @@ export const Route = createFileRoute("/demo/$role")({
   },
   head: ({ loaderData }) =>
     meta(
-      loaderData?.role === "admin" ? "Administración de muestra" : "Alumno de muestra",
-      "Espacio de demostración de Academia Creativa con datos ficticios.",
+      loaderData?.role === "admin" ? "Administración · Vista previa" : "Alumno · Vista previa",
+      "Vista previa del espacio de Academia Creativa.",
     ),
   component: Demo,
 });
@@ -26,7 +26,7 @@ function Demo() {
     <PageShell>
       <div className="container-app py-12">
         <p className="eyebrow text-accent">
-          Demostración · Datos ficticios · {admin ? "Administrador" : "Alumno"}
+          {admin ? "Administración" : "Mi aprendizaje"}
         </p>
         <h1 className="mt-5 text-5xl md:text-6xl">
           {admin ? "Tu academia." : "Sigue tu curiosidad."}
