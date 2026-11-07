@@ -14,3 +14,4 @@ The app source was imported from the user's ZIP (creative-academy-hub-main). Kee
 - Fetch the administrative student roster through `admin_student_profiles()` so Supabase excludes administrator accounts without broadening role-table visibility.
 - Generate new persisted course keys through `courseTitleId`, insert new courses rather than overwriting a collision, and keep existing keys stable on title edits to preserve links and materials.
 - Resolve catalog presentation defaults by slug; preserve existing course JSON on saves because legacyCourseId authorizes previously uploaded material paths after course-key migration.
+- Apply the curated course cover set by slug in the catalog's presentation selector so public and signed-in views share imagery without changing persisted course data.

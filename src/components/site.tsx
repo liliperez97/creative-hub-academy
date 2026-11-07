@@ -153,6 +153,7 @@ export function CourseCard({ course }: { course: Course }) {
           height={1024}
           className="course-portrait-image"
         />
+      </div>
         <div className="course-portrait-heading">
           <p className="eyebrow">{categoryLabel(course.category)}</p>
           <h3>
@@ -165,7 +166,6 @@ export function CourseCard({ course }: { course: Course }) {
             {course.rating ?? 4.8} · {course.modules.length} módulos · {courseHours(course)}
           </span>
         </div>
-        <div className="course-portrait-frost" />
         <div className="course-portrait-bottom">
           <div className="min-w-0">
             <p className="text-xs">Con {course.teacher}</p>
@@ -177,7 +177,6 @@ export function CourseCard({ course }: { course: Course }) {
             </Link>
           </Button>
         </div>
-      </div>
       <p className="mt-4 line-clamp-2 text-sm text-muted-foreground">{course.tagline}</p>
     </article>
   );

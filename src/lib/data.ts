@@ -1,9 +1,9 @@
-import branding from "@/assets/surreal-brand.jpg";
-import ilustracion from "@/assets/surreal-illustration.jpg";
-import motion from "@/assets/surreal-motion.jpg";
-import diseno from "@/assets/surreal-graphic.jpg";
-import naming from "@/assets/surreal-naming.jpg";
-import logoAnimado from "@/assets/surreal-logo-motion.jpg";
+import branding from "@/assets/minimal-brand.jpg";
+import ilustracion from "@/assets/minimal-illustration.jpg";
+import motion from "@/assets/minimal-motion.jpg";
+import diseno from "@/assets/minimal-graphic.jpg";
+import naming from "@/assets/minimal-naming.jpg";
+import logoAnimado from "@/assets/minimal-logo-motion.jpg";
 
 export type Category = "diseno" | "branding" | "ilustracion" | "motion";
 export const CATEGORIES: { id: Category | "all"; label: string }[] = [
@@ -106,12 +106,12 @@ export const COURSES: Course[] = [
   },
 ];
 
-import packaging from "@/assets/surreal-packaging.jpg";
-import typography from "@/assets/surreal-typography.jpg";
-import collage from "@/assets/surreal-collage.jpg";
-import editorial from "@/assets/surreal-editorial.jpg";
-import threeD from "@/assets/surreal-3d.jpg";
-import direction from "@/assets/surreal-direction.jpg";
+import packaging from "@/assets/minimal-packaging.jpg";
+import typography from "@/assets/minimal-typography.jpg";
+import collage from "@/assets/minimal-collage.jpg";
+import editorial from "@/assets/minimal-editorial.jpg";
+import threeD from "@/assets/minimal-3d.jpg";
+import direction from "@/assets/minimal-direction.jpg";
 const extra: [string,string,Category,number,string,string][] = [
 ["Packaging con personalidad","packaging-con-personalidad","branding",65,packaging,"Marta Ruiz"],
 ["Tipografía que cuenta historias","tipografia-que-cuenta-historias","diseno",49,typography,"Ana Ferrer"],
