@@ -1,0 +1,2 @@
+CREATE FUNCTION public.initialize_support_status() RETURNS trigger LANGUAGE plpgsql SET search_path=public AS $$ BEGIN NEW.status:='open'; NEW.resolved_at:=NULL; NEW.updated_at:=now(); RETURN NEW; END $$;
+CREATE TRIGGER support_initial_status BEFORE INSERT ON public.support_submissions FOR EACH ROW EXECUTE FUNCTION public.initialize_support_status();
