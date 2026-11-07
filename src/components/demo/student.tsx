@@ -168,7 +168,7 @@ export function DemoStudent({ courses }: { courses: Course[] }) {
               <div className="demo-player">
                 {lesson.type === "video" ? (
                   <>
-                    <img src={course.cover} alt="Vista de la lección de muestra" />
+                    <img src={course.cover} alt="Vista de la lección" />
                     <div className="absolute inset-0 grid place-content-center gap-3 text-center">
                       <Button
                         variant="secondary"
@@ -181,8 +181,8 @@ export function DemoStudent({ courses }: { courses: Course[] }) {
                       </Button>
                       <p className="text-xs">
                         {playing
-                          ? "Vista previa de muestra · Sin vídeo real"
-                          : "Lección de muestra"}
+                          ? "Vista previa"
+                          : "Lección"}
                       </p>
                     </div>
                     <div className="demo-video-controls">
@@ -227,7 +227,7 @@ export function DemoStudent({ courses }: { courses: Course[] }) {
                         <Download className="mx-auto text-accent" />
                         <h3 className="text-3xl">{lesson.title}</h3>
                         <p className="text-sm text-muted-foreground">
-                          Recurso de muestra · Archivo pendiente
+                          Archivo pendiente de publicación
                         </p>
                       </div>
                     )}
@@ -248,7 +248,7 @@ export function DemoStudent({ courses }: { courses: Course[] }) {
                   <h3 className="mt-2 text-3xl">{lesson.title}</h3>
                 </div>
                 <Button
-                  variant={completed.includes(lesson.id) ? "outline" : "accent"}
+                  variant="accent"
                   className="rounded-full"
                   onClick={() =>
                     setCompleted((prev) =>
@@ -267,7 +267,7 @@ export function DemoStudent({ courses }: { courses: Course[] }) {
                 className="mt-8 border-t pt-6"
                 onSubmit={(e) => {
                   e.preventDefault();
-                  toast.success("Nota de muestra guardada");
+                  toast.success("Nota guardada");
                 }}
               >
                 <h3 className="text-2xl">Mis notas de esta lección.</h3>
@@ -379,7 +379,7 @@ export function DemoStudent({ courses }: { courses: Course[] }) {
             <div>
               <h2 className="text-4xl">Lili Pérez.</h2>
               <p className="mt-2 text-sm text-muted-foreground">
-                Alumno desde septiembre de 2026 · Cuenta de muestra
+                Alumno desde septiembre de 2026
               </p>
             </div>
           </div>
@@ -401,7 +401,7 @@ export function DemoStudent({ courses }: { courses: Course[] }) {
               className="grid gap-4"
               onSubmit={(e) => {
                 e.preventDefault();
-                toast.success("Perfil de muestra actualizado");
+                toast.success("Perfil actualizado");
               }}
             >
               <h3 className="text-3xl">Datos personales.</h3>

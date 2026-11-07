@@ -102,7 +102,7 @@ function CourseManager({
         : [...prev, editing],
     );
     setEditing(null);
-    toast.success("Curso de muestra actualizado");
+    toast.success("Curso actualizado");
   }
   return (
     <>
@@ -215,6 +215,7 @@ function CourseManager({
                     <Button
                       variant="outline"
                       size="sm"
+                      className="h-9"
                       onClick={() =>
                         setCourses((prev) =>
                           prev.map((x) =>
@@ -242,7 +243,7 @@ function CourseManager({
               </div>
               {confirm === c.id && (
                 <div className="col-span-full flex flex-wrap items-center gap-3 border-t pt-4">
-                  <p className="text-sm">¿Eliminar este curso de muestra?</p>
+                  <p className="text-sm">¿Eliminar este curso?</p>
                   <Button
                     variant="destructive"
                     size="sm"
@@ -679,8 +680,8 @@ function StudentManager({ courses }: { courses: Course[] }) {
                               }
                               toast.success(
                                 active
-                                  ? "Acceso de muestra retirado"
-                                  : "Acceso manual de muestra concedido",
+                                  ? "Acceso retirado"
+                                  : "Acceso manual concedido",
                               );
                             }}
                           >
@@ -732,9 +733,7 @@ function SalesMetrics({ courses }: { courses: Course[] }) {
           ))}
         </div>
       </div>
-      <p className="eyebrow mt-4 text-muted-foreground">
-        Simulación del periodo · Todas las cifras y tendencias son ficticias
-      </p>
+      
       <div className="mt-7 grid grid-cols-2 gap-x-6 gap-y-7 xl:grid-cols-4">
         {[
           ["Ingresos brutos", eur(revenue), "+12,4% vs periodo anterior"],
