@@ -7,3 +7,10 @@
 - [x] Sustituir las 12 ilustraciones por fotografía editorial de procesos creativos según la nueva referencia.
 - [x] Recuperar tarjetas verticales con imagen completa y degradado difuminado; comprobar ordenador y móvil.
 - [x] Dar más personalidad al título Academia Creativa manteniendo su altura compacta.
+- [ ] Añadir profundidad y movimiento suave al carrusel de inicio.
+- [ ] Reducir tarjetas del catálogo, ampliar separación e integrar descripciones.
+- [ ] Mantener el botón Completada amarillo debajo del reproductor.
+- [ ] Destacar estados y unificar alturas de acciones administrativas.
+- [ ] Eliminar ejemplos de alumnado y mostrar detalle completo sin scroll interno.
+- [ ] Ajustar el selector de métricas y eliminar avisos de contenido de prueba.
+- [ ] Verificar los cambios en ordenador y móvil y documentar los límites de acceso.
