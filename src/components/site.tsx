@@ -12,7 +12,7 @@ import { Button } from "@/components/ui/button";
 export function Logo() {
   return (
     <Link to="/" aria-label="Academia Creativa, inicio" className="brand">
-      <Asterisk className="h-9 w-9 text-accent" strokeWidth={2} />
+      <Asterisk className="h-9 w-9 rounded-full bg-accent p-1 text-accent-foreground" strokeWidth={2} />
       <span>
         academia
         <br />
