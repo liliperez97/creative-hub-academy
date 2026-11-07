@@ -204,7 +204,7 @@ select.field {
 
 h1.hero-mega { font-family:var(--font-sans); font-weight:800 !important; font-size:64px; line-height:1.04; letter-spacing:0; }
 @media(min-width:1024px){h1.hero-mega{font-size:76px}}
-@media(max-width:767px){h1.hero-mega{font-size:44px}.hero-mega .mark{display:block}}
+@media(max-width:767px){h1.hero-mega{font-size:44px}.hero-mega .mark{display:table;margin-inline:auto}}
 @media(max-width:380px){h1.hero-mega{font-size:36px}}
 .hero-strip { display:grid; grid-auto-flow:column; grid-auto-columns: minmax(180px,1fr); gap:12px; overflow-x:auto; scrollbar-width:none; }
 .hero-strip::-webkit-scrollbar{display:none}
