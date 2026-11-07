@@ -1,5 +1,5 @@
 import branding from "@/assets/pastel-brand.jpg";
-import ilustracion from "@/assets/pastel-illustration.jpg";
+import ilustracion from "@/assets/pastel-illustration-fox.jpg";
 import motion from "@/assets/pastel-motion.jpg";
 import diseno from "@/assets/pastel-graphic.jpg";
 import naming from "@/assets/pastel-naming.jpg";
