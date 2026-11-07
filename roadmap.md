@@ -22,3 +22,5 @@
 - [x] Cambiar únicamente el diseño dentro del ordenador de Animación de logotipos y verificar la imagen.
 - [ ] Añadir detalle, respuestas y resolución de incidencias compartidos por administración y alumno.
 - [ ] Verificar permisos, persistencia y presentación de incidencias.
+- [ ] Mostrar aviso en Administración cuando haya incidencias abiertas.
+- [ ] Corregir el desplazamiento horizontal de las pestañas administrativas en móvil.
