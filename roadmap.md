@@ -6,3 +6,4 @@
 - [x] Verificar el inicio, filtros y página de curso en ordenador y móvil; sin errores ni desbordamiento horizontal.
 - [ ] Sustituir las 12 ilustraciones por fotografía editorial de procesos creativos según la nueva referencia.
 - [ ] Recuperar tarjetas verticales con imagen completa y degradado difuminado; comprobar ordenador y móvil.
+- [ ] Dar más personalidad al título Academia Creativa manteniendo su altura compacta.
