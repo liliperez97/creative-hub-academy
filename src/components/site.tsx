@@ -163,7 +163,7 @@ export function CourseCard({ course }: { course: Course }) {
           </h3>
           <p className="course-portrait-description">{course.tagline}</p>
           <span className="mt-3 inline-flex items-center gap-1 text-xs">
-            <Star className="size-3 fill-on-image" />
+            <Star className="size-3 fill-course-ink" />
             {course.rating ?? 4.8} · {course.modules.length} módulos · {courseHours(course)}
           </span>
         </div>
