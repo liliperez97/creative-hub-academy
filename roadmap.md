@@ -20,3 +20,5 @@
 - [x] Verificar imágenes y navegación en 390, 575 y 1280 px; sin desbordamientos ni errores, flechas e imagen del profesor comprobadas.
 - [x] Eliminar el carrusel de imágenes de la portada; verificado en ordenador y móvil.
 - [x] Cambiar únicamente el diseño dentro del ordenador de Animación de logotipos y verificar la imagen.
+- [ ] Añadir detalle, respuestas y resolución de incidencias compartidos por administración y alumno.
+- [ ] Verificar permisos, persistencia y presentación de incidencias.
