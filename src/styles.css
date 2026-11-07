@@ -42,6 +42,7 @@
   --color-glass: var(--glass);
   --color-glass-border: var(--glass-border);
   --color-mustard: var(--mustard);
+  --color-course-ink: var(--course-ink);
   --font-mono: "IBM Plex Mono", monospace;
 }
 
@@ -80,7 +81,8 @@
   --glass-border: oklch(1 0 0 / 30%);
   --course-overlay: linear-gradient(to bottom, transparent, oklch(0.12 0 0 / 18%) 25%, oklch(0.12 0 0 / 52%));
   --course-heading-overlay: linear-gradient(to bottom, oklch(0.12 0 0 / 64%), oklch(0.12 0 0 / 8%) 70%, transparent);
-  --course-frost-overlay: linear-gradient(to bottom, transparent, oklch(0.12 0 0 / 50%) 35%, oklch(0.12 0 0 / 85%));
+  --course-ink: oklch(0.22 0.015 260);
+  --course-frost-overlay: linear-gradient(to bottom, transparent, oklch(0.98 0.015 160 / 65%) 38%, oklch(0.98 0.015 160 / 94%));
   --shadow-floating: 0 6px 10px -6px oklch(0.17 0.01 60 / 10%), 0 24px 64px -18px oklch(0.17 0.01 60 / 20%);
 }
 
@@ -172,10 +174,10 @@ select.field {
 .hero-kicker:before { content:"";width:26px;height:1px;background:currentColor; }
 .section-title { font-size:56px;line-height:1.05; }
 .course-card { min-width:0; }
-.course-portrait { position:relative; aspect-ratio:3/4; overflow:hidden; border-radius:24px; background:var(--secondary); color:var(--on-image); }
+.course-portrait { position:relative; aspect-ratio:3/4; overflow:hidden; border-radius:24px; background:var(--secondary); color:var(--course-ink); }
 .course-portrait-image { width:100%; height:100%; object-fit:cover; transition:transform .6s; }
 .course-card:hover .course-portrait-image {transform:scale(1.045)}
-.course-portrait-heading {position:absolute;inset:auto 20px 112px;color:var(--on-image)}
+.course-portrait-heading {position:absolute;inset:auto 20px 112px;color:var(--course-ink)}
 .course-portrait-heading h3 {font-size:25px;line-height:1.12;margin-top:8px;max-width:100%}
 .course-portrait-description {font-size:12px;line-height:1.5;margin-top:10px;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
 .course-portrait-frost {position:absolute;inset:20% 0 0;backdrop-filter:blur(16px);background:var(--course-frost-overlay);mask-image:linear-gradient(transparent,black 35%);pointer-events:none}
@@ -214,15 +216,16 @@ h1.hero-mega { font-family:var(--font-sans); font-weight:800 !important; font-si
 @media(max-width:767px){h1.hero-mega{font-size:54px}.hero-mega .hero-creative{display:table;margin-inline:auto}.hero-stamp{width:34px;height:34px}.hero-stamp svg{width:26px;height:26px}}
 @media(max-width:380px){h1.hero-mega{font-size:46px}}
 .hero-carousel {overflow:hidden}
-.hero-carousel-viewport {overflow:hidden;touch-action:pan-y pinch-zoom}
-.hero-strip {display:flex;align-items:center; padding-block:26px 36px;perspective:1000px}
-.hero-slide {flex:0 0 215px;min-width:0;padding-inline:9px}
-.hero-slide:nth-child(even) {transform:translateY(10px) rotate(3deg)}
-.hero-slide:nth-child(odd) {transform:translateY(-7px) rotate(-3deg)}
-.hero-strip a {display:block;position:relative;aspect-ratio:4/5;overflow:hidden;border-radius:8px;background:var(--secondary);box-shadow:var(--shadow-floating);transition:transform .4s}
+.hero-carousel-viewport {max-width:650px;margin-inline:auto;overflow:hidden;touch-action:pan-y pinch-zoom}
+.hero-strip {display:flex;align-items:center;padding-block:16px 24px}
+.hero-slide {flex:0 0 220px;min-width:0;margin-right:-35px;position:relative;z-index:1}
+.hero-slide a {transform:scale(.82);opacity:.65;transition:transform .45s,opacity .45s}
+.hero-slide.is-selected {z-index:3}
+.hero-slide.is-selected a {transform:scale(1);opacity:1}
+.hero-strip a {display:block;position:relative;aspect-ratio:4/5;overflow:hidden;border-radius:20px;background:var(--secondary);box-shadow:var(--shadow-card)}
+.hero-strip a::after {content:"";position:absolute;inset:50% 0 0;background:var(--course-frost-overlay);pointer-events:none}
 .hero-strip img { width:100%; height:100%; object-fit:cover; transition:transform .6s; }
-.hero-strip a:hover,.hero-strip a:focus-visible {transform:translateY(-8px) scale(1.025)}
+.hero-strip a:focus-visible {outline:2px solid var(--ring);outline-offset:3px}
 .hero-strip a:hover img {transform:scale(1.06)}
-.hero-strip span {position:absolute;left:10px;right:10px;bottom:10px;background:var(--background);color:var(--foreground);border-radius:6px;padding:8px 10px;font-size:12px;font-weight:600;display:flex;align-items:center;justify-content:space-between;gap:6px}
-@media(min-width:1024px){.hero-slide{flex-basis:19%}}
+.hero-strip span {position:absolute;z-index:2;left:16px;right:16px;bottom:18px;color:var(--course-ink);font-size:13px;line-height:1.4;font-weight:600;display:flex;align-items:center;justify-content:space-between;gap:6px}
 .mark { background:linear-gradient(transparent 58%, var(--accent) 58%, var(--accent) 88%, transparent 88%); padding-inline:.04em; }
