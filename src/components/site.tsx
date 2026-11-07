@@ -1,6 +1,6 @@
 import { Link, useNavigate, useRouterState } from "@tanstack/react-router";
 import { useEffect, useRef, type ReactNode } from "react";
-import { useQueryClient } from "@tanstack/react-query";
+import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { ArrowUpRight, ArrowRight, Star, LogOut, Asterisk, UserRound, LayoutDashboard } from "lucide-react";
 import { useSession } from "@/lib/session";
 import { useAuth } from "@/lib/auth";
@@ -29,6 +29,16 @@ export function SiteHeader() {
   });
   const qc = useQueryClient();
   const nav = useNavigate();
+  const { data: supportCount = 0 } = useQuery({
+    queryKey: ['support-alert'],
+    enabled: session?.role === 'admin' && !demoRole,
+    refetchInterval: 15000,
+    queryFn: async () => {
+      const { count, error } = await supabase.from('support_submissions').select('id', { count: 'exact', head: true }).eq('status', 'open');
+      if (error) throw error;
+      return count ?? 0;
+    },
+  });
   async function logout() {
     if (demoRole) { await nav({ to: "/login", replace: true }); return; }
     await qc.cancelQueries();
@@ -48,6 +58,7 @@ export function SiteHeader() {
             >
               {session.role === "admin" ? <LayoutDashboard /> : <UserRound />}
               {session.role === "admin" ? "Administración" : "Mi aprendizaje"}
+              {session.role === 'admin' && supportCount > 0 && <span aria-label={`${supportCount} incidencias pendientes`} title={`${supportCount} incidencias pendientes`} className="grid size-5 shrink-0 place-items-center rounded-full bg-accent text-xs font-bold text-accent-foreground">{supportCount > 99 ? '99+' : supportCount}</span>}
             </Link>
           </Button>
         )}
@@ -65,9 +76,9 @@ export function SiteHeader() {
     );
   return (
     <header className="site-header">
-      <div className="container-app flex h-20 items-center justify-between gap-4">
+      <div className="container-app grid min-h-20 grid-cols-[minmax(0,1fr)_auto] items-center gap-2 py-3 sm:flex sm:justify-between sm:gap-4">
         <Logo />
-        <nav aria-label="Tu cuenta" className="flex items-center gap-1 sm:gap-2">{links}</nav>
+        <nav aria-label="Tu cuenta" className="flex shrink-0 items-center gap-1 max-sm:[&_button]:px-2 max-sm:[&_a]:px-2 max-sm:[&_button]:text-xs max-sm:[&_a]:text-xs sm:gap-2">{links}</nav>
       </div>
     </header>
   );

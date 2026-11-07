@@ -20,8 +20,8 @@ function AdminLayout() {
     <>
       <SiteHeader />
       <Gate need="admin">
-        <div className="container-app grid gap-6 py-6 md:grid-cols-[200px_1fr] md:py-10">
-          <nav className="-mx-5 flex gap-2 overflow-x-auto px-5 md:mx-0 md:flex-col md:px-0">
+        <div className="container-app grid min-w-0 grid-cols-[minmax(0,1fr)] gap-6 py-6 md:grid-cols-[200px_minmax(0,1fr)] md:py-10">
+          <nav aria-label="Secciones de administración" className="flex min-w-0 max-w-full gap-2 overflow-x-auto overscroll-x-contain pb-2 md:flex-col md:pb-0">
             {NAV.map((n) => (
               <Link key={n.to} to={n.to} activeOptions={{ exact: n.exact }}
                 className="flex shrink-0 items-center gap-2 rounded-md px-4 py-3 text-sm font-medium hover:bg-secondary"

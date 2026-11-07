@@ -1,0 +1,13 @@
+ALTER TABLE public.support_submissions ADD COLUMN status text NOT NULL DEFAULT 'open', ADD COLUMN resolved_at timestamptz, ADD COLUMN updated_at timestamptz NOT NULL DEFAULT now();
+GRANT UPDATE (status, resolved_at, updated_at) ON public.support_submissions TO authenticated;
+CREATE POLICY support_admin_update ON public.support_submissions FOR UPDATE TO authenticated USING (public.has_role(auth.uid(),'admin')) WITH CHECK (public.has_role(auth.uid(),'admin'));
+CREATE FUNCTION public.validate_support_status() RETURNS trigger LANGUAGE plpgsql SET search_path=public AS $$ BEGIN IF NEW.status NOT IN ('open','resolved') THEN RAISE EXCEPTION 'Invalid support status'; END IF; NEW.resolved_at := CASE WHEN NEW.status='resolved' THEN COALESCE(OLD.resolved_at,now()) ELSE NULL END; NEW.updated_at:=now(); RETURN NEW; END $$;
+CREATE TRIGGER support_status_update BEFORE UPDATE ON public.support_submissions FOR EACH ROW EXECUTE FUNCTION public.validate_support_status();
+CREATE TABLE public.support_replies (id uuid PRIMARY KEY DEFAULT gen_random_uuid(), submission_id uuid NOT NULL REFERENCES public.support_submissions(id) ON DELETE CASCADE, user_id uuid NOT NULL REFERENCES public.profiles(id), message text NOT NULL, created_at timestamptz NOT NULL DEFAULT now(), updated_at timestamptz NOT NULL DEFAULT now());
+GRANT SELECT,INSERT ON public.support_replies TO authenticated;
+GRANT ALL ON public.support_replies TO service_role;
+ALTER TABLE public.support_replies ENABLE ROW LEVEL SECURITY;
+CREATE POLICY support_replies_read ON public.support_replies FOR SELECT TO authenticated USING (EXISTS (SELECT 1 FROM public.support_submissions s WHERE s.id=submission_id AND (s.user_id=auth.uid() OR public.has_role(auth.uid(),'admin'))));
+CREATE POLICY support_replies_insert ON public.support_replies FOR INSERT TO authenticated WITH CHECK (user_id=auth.uid() AND EXISTS (SELECT 1 FROM public.support_submissions s WHERE s.id=submission_id AND (public.has_role(auth.uid(),'admin') OR (s.user_id=auth.uid() AND s.status='open'))));
+CREATE FUNCTION public.validate_support_reply() RETURNS trigger LANGUAGE plpgsql SET search_path=public AS $$ BEGIN NEW.message:=btrim(NEW.message); IF length(NEW.message)<1 OR length(NEW.message)>5000 THEN RAISE EXCEPTION 'Invalid reply length'; END IF; NEW.updated_at:=now(); RETURN NEW; END $$;
+CREATE TRIGGER support_reply_validation BEFORE INSERT OR UPDATE ON public.support_replies FOR EACH ROW EXECUTE FUNCTION public.validate_support_reply();
