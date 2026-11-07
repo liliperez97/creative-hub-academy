@@ -1,6 +1,6 @@
 - [x] Excluir las cuentas administradoras del listado real de Alumnado desde Supabase; verificado con roles reales mediante pruebas SQL.
 - [x] Cambiar los identificadores actuales de cursos a nombres relacionados con el título, conservando sus relaciones.
 - [x] Generar identificadores relacionados con el título para los cursos nuevos y comprobar las reglas; pruebas aprobadas y catálogo público verificado.
-- [ ] Compactar el título de inicio para mostrar cursos sin desplazarse.
-- [ ] Rediseñar las 12 portadas con un estilo limpio, minimalista y creativo, coherente con cada curso.
-- [ ] Verificar el inicio y las portadas en ordenador y móvil.
+- [x] Compactar el título de inicio para mostrar cursos sin desplazarse.
+- [x] Rediseñar las 12 portadas con un estilo limpio, minimalista y creativo, coherente con cada curso.
+- [x] Verificar el inicio, filtros y página de curso en ordenador y móvil; sin errores ni desbordamiento horizontal.
