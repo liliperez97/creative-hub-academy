@@ -17,3 +17,4 @@ The app source was imported from the user's ZIP (creative-academy-hub-main). Kee
 - Apply the curated course cover set by slug in the catalog's presentation selector so public and signed-in views share imagery without changing persisted course data.
 - Use Embla for the featured-course carousel to support touch dragging, looping and accessible arrow controls.
 - Keep administrative student details as a full-page view within Alumnado with separate learning, access and support tabs; derive progress from unique existing lesson IDs rather than synthetic activity.
+- Resolve teacher imagery through a shared name-based presentation registry so the homepage and course pages use the same individual image without changing persisted course records.

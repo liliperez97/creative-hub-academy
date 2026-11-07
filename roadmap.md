@@ -14,3 +14,7 @@
 - [x] Eliminar ejemplos de alumnado y mostrar detalle completo sin scroll interno, con pestañas de cursos/progreso, accesos e incidencias.
 - [x] Ajustar el selector de métricas y eliminar avisos de contenido de prueba; conservar Muestra ficticia como opción explícita y mostrar datos reales por defecto.
 - [x] Verificar portada en ordenador y móvil y ejecutar 13 pruebas sin errores; Supabase externo no permite verificar perfiles reales con sesión desde aquí.
+- [x] Renovar las 12 portadas hacia tonos pastel y suavizar los degradados oscuros.
+- [x] Incorporar cinco imágenes ilustradas distintas para profesores y renovar la imagen de acceso.
+- [x] Cambiar el carrusel a tarjetas pequeñas superpuestas sin recuadro blanco en títulos.
+- [x] Verificar imágenes y navegación en 390, 575 y 1280 px; sin desbordamientos ni errores, flechas e imagen del profesor comprobadas.

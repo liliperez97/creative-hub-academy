@@ -8,7 +8,7 @@ import { meta } from "@/lib/academy";
 import { useAuth } from "@/lib/auth";
 import { authOptions, panelForRole } from "@/lib/auth-state";
 import { supabase } from "@/integrations/supabase/client";
-import photo from "@/assets/c-collage.jpg";
+import photo from "@/assets/pastel-login.jpg";
 
 export const Route = createFileRoute("/login")({
   head: () => meta("Acceso y registro", "Inicia sesión o crea tu cuenta en Academia Creativa."),
@@ -69,6 +69,6 @@ function Login() {
       </form>
       <Button type="button" variant="link" className="mt-4 w-full" onClick={() => { setRegister(!register); setError(""); setMessage(""); }}>{register ? "Ya tengo cuenta · Iniciar sesión" : "Crear una cuenta"}</Button>
       </>}
-    </div><div className="hidden bg-secondary p-8 md:block"><div className="polaroid"><img src={photo} alt="Collage de papel botánico" width={768} height={1024} className="aspect-[4/4.5] w-full object-cover" /><p className="eyebrow mt-4">Crear también es aprender a mirar.</p></div></div>
+    </div><div className="hidden bg-secondary p-8 md:block"><div className="polaroid"><img src={photo} alt="Mesa de trabajo creativa con cuaderno y materiales en tonos pastel" width={1024} height={1280} className="aspect-[4/4.5] w-full object-cover" /><p className="eyebrow mt-4">Crear también es aprender a mirar.</p></div></div>
   </div></PageShell>;
 }
