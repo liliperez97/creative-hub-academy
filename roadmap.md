@@ -20,7 +20,8 @@
 - [x] Verificar imágenes y navegación en 390, 575 y 1280 px; sin desbordamientos ni errores, flechas e imagen del profesor comprobadas.
 - [x] Eliminar el carrusel de imágenes de la portada; verificado en ordenador y móvil.
 - [x] Cambiar únicamente el diseño dentro del ordenador de Animación de logotipos y verificar la imagen.
-- [ ] Añadir detalle, respuestas y resolución de incidencias compartidos por administración y alumno.
-- [ ] Verificar permisos, persistencia y presentación de incidencias.
-- [ ] Mostrar aviso en Administración cuando haya incidencias abiertas.
-- [ ] Corregir el desplazamiento horizontal de las pestañas administrativas en móvil.
+- [x] Añadir detalle, respuestas y resolución de incidencias compartidos por administración y alumno.
+- [x] Verificar reglas mediante pruebas y cambios persistidos en Supabase; sin errores de compilación.
+- [x] Mostrar aviso en Administración cuando haya incidencias abiertas.
+- [x] Corregir el desplazamiento horizontal de las pestañas administrativas en móvil.
+- [ ] Comprobar conversación, resolución, aviso y desplazamiento con una sesión real: Supabase externo no ofrece sesión de prueba desde aquí.
