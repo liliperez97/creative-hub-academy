@@ -25,3 +25,4 @@
 - [x] Mostrar aviso en Administración cuando haya incidencias abiertas.
 - [x] Corregir el desplazamiento horizontal de las pestañas administrativas en móvil.
 - [ ] Comprobar conversación, resolución, aviso y desplazamiento con una sesión real: Supabase externo no ofrece sesión de prueba desde aquí.
+- [x] Sustituir elementos flotantes de la portada por una composición fotográfica editorial estática; verificado en 1280, 575 y 390 px, sin desbordamientos y con acceso al catálogo.
