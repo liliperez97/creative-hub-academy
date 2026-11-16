@@ -1,9 +1,9 @@
-import branding from "@/assets/pastel-brand.jpg";
-import ilustracion from "@/assets/pastel-illustration-fox.jpg";
-import motion from "@/assets/pastel-motion.jpg";
-import diseno from "@/assets/pastel-graphic.jpg";
-import naming from "@/assets/pastel-naming.jpg";
-import logoAnimado from "@/assets/pastel-logo-motion-screen.jpg";
+import branding from "@/assets/color-brand.jpg";
+import ilustracion from "@/assets/color-illustration.jpg";
+import motion from "@/assets/color-motion.jpg";
+import diseno from "@/assets/color-graphic.jpg";
+import naming from "@/assets/color-naming.jpg";
+import logoAnimado from "@/assets/color-logo-motion.jpg";
 
 export type Category = "diseno" | "branding" | "ilustracion" | "motion";
 export const CATEGORIES: { id: Category | "all"; label: string }[] = [
@@ -106,12 +106,12 @@ export const COURSES: Course[] = [
   },
 ];
 
-import packaging from "@/assets/pastel-packaging.jpg";
-import typography from "@/assets/pastel-typography.jpg";
-import collage from "@/assets/pastel-collage.jpg";
-import editorial from "@/assets/pastel-editorial.jpg";
-import threeD from "@/assets/pastel-3d.jpg";
-import direction from "@/assets/pastel-direction.jpg";
+import packaging from "@/assets/color-packaging.jpg";
+import typography from "@/assets/color-typography.jpg";
+import collage from "@/assets/color-collage.jpg";
+import editorial from "@/assets/color-editorial.jpg";
+import threeD from "@/assets/color-3d.jpg";
+import direction from "@/assets/color-direction.jpg";
 const extra: [string,string,Category,number,string,string][] = [
 ["Packaging con personalidad","packaging-con-personalidad","branding",65,packaging,"Marta Ruiz"],
 ["Tipografía que cuenta historias","tipografia-que-cuenta-historias","diseno",49,typography,"Ana Ferrer"],

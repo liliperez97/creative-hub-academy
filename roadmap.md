@@ -26,3 +26,4 @@
 - [x] Corregir el desplazamiento horizontal de las pestañas administrativas en móvil.
 - [ ] Comprobar conversación, resolución, aviso y desplazamiento con una sesión real: Supabase externo no ofrece sesión de prueba desde aquí.
 - [x] Sustituir elementos flotantes de la portada por una composición fotográfica editorial estática; verificado en 1280, 575 y 390 px, sin desbordamientos y con acceso al catálogo.
+- [x] Renovar las 12 portadas con composiciones editoriales de color, recuperar los 21 originales sin desaturar y actualizar la imagen de portada; catálogo, curso y acceso verificados en ordenador y móvil.
