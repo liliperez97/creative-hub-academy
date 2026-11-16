@@ -155,38 +155,29 @@ export function Reveal({ children, className = "" }: { children: ReactNode; clas
 export function CourseCard({ course }: { course: Course }) {
   return (
     <article className="course-card group">
-      <div className="course-portrait">
-        <img
-          src={course.cover}
-          alt={course.title}
-          loading="lazy"
-          width={768}
-          height={1024}
-          className="course-portrait-image"
-        />
-        <div className="course-portrait-frost" aria-hidden="true" />
-        <div className="course-portrait-heading">
-          <p className="eyebrow">{categoryLabel(course.category)}</p>
-          <h3>
-            <Link to="/cursos/$slug" params={{ slug: course.slug }}>
-              {course.title}
-            </Link>
-          </h3>
-          <p className="course-portrait-description">{course.tagline}</p>
-          <span className="mt-3 inline-flex items-center gap-1 text-xs">
-            <Star className="size-3 fill-course-ink" />
-            {course.rating ?? 4.8} · {course.modules.length} módulos · {courseHours(course)}
-          </span>
-        </div>
-        <div className="course-portrait-bottom">
+      <Link to="/cursos/$slug" params={{ slug: course.slug }} className="course-media">
+        <img src={course.cover} alt={course.title} loading="lazy" width={768} height={1024} className="course-portrait-image" />
+        <span className="course-media-pill">
+          <span className="truncate">{categoryLabel(course.category)}</span>
+          <span className="course-media-arrow"><ArrowUpRight className="size-3.5" /></span>
+        </span>
+      </Link>
+      <div className="course-body">
+        <span className="inline-flex items-center gap-1 text-xs text-muted-foreground">
+          <Star className="size-3 fill-accent text-accent" />
+          {course.rating ?? 4.8} · {course.modules.length} módulos · {courseHours(course)}
+        </span>
+        <h3 className="course-body-title">
+          <Link to="/cursos/$slug" params={{ slug: course.slug }}>{course.title}</Link>
+        </h3>
+        <p className="course-portrait-description text-muted-foreground">{course.tagline}</p>
+        <div className="mt-4 flex items-center justify-between gap-3">
           <div className="min-w-0">
-            <p className="text-xs">Con {course.teacher}</p>
-            <p className="mt-1 font-semibold">{eur(course.price)}</p>
+            <p className="truncate text-xs text-muted-foreground">Con {course.teacher}</p>
+            <p className="mt-0.5 font-semibold">{eur(course.price)}</p>
           </div>
-          <Button asChild variant="secondary" className="course-pill">
-            <Link to="/cursos/$slug" params={{ slug: course.slug }}>
-              Ver curso <ArrowUpRight />
-            </Link>
+          <Button asChild variant="accent" className="course-pill rounded-full">
+            <Link to="/cursos/$slug" params={{ slug: course.slug }}>Ver curso <ArrowUpRight /></Link>
           </Button>
         </div>
       </div>
