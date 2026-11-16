@@ -1,9 +1,9 @@
-import branding from "@/assets/color-brand.jpg";
-import ilustracion from "@/assets/color-illustration.jpg";
-import motion from "@/assets/color-motion.jpg";
-import diseno from "@/assets/color-graphic.jpg";
-import naming from "@/assets/color-naming.jpg";
-import logoAnimado from "@/assets/color-logo-motion.jpg";
+import branding from "@/assets/object-brand.jpg";
+import ilustracion from "@/assets/object-illustration.jpg";
+import motion from "@/assets/object-motion.jpg";
+import diseno from "@/assets/object-graphic.jpg";
+import naming from "@/assets/object-naming.jpg";
+import logoAnimado from "@/assets/object-logo-motion.jpg";
 
 export type Category = "diseno" | "branding" | "ilustracion" | "motion";
 export const CATEGORIES: { id: Category | "all"; label: string }[] = [
@@ -106,12 +106,12 @@ export const COURSES: Course[] = [
   },
 ];
 
-import packaging from "@/assets/color-packaging.jpg";
-import typography from "@/assets/color-typography.jpg";
-import collage from "@/assets/color-collage.jpg";
-import editorial from "@/assets/color-editorial.jpg";
-import threeD from "@/assets/color-3d.jpg";
-import direction from "@/assets/color-direction.jpg";
+import packaging from "@/assets/object-packaging.jpg";
+import typography from "@/assets/object-typography.jpg";
+import collage from "@/assets/object-collage.jpg";
+import editorial from "@/assets/object-editorial.jpg";
+import threeD from "@/assets/object-3d.jpg";
+import direction from "@/assets/object-direction.jpg";
 const extra: [string,string,Category,number,string,string][] = [
 ["Packaging con personalidad","packaging-con-personalidad","branding",65,packaging,"Marta Ruiz"],
 ["Tipografía que cuenta historias","tipografia-que-cuenta-historias","diseno",49,typography,"Ana Ferrer"],
