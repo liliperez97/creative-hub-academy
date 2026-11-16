@@ -106,7 +106,7 @@ export const COURSES: Course[] = [
   },
 ];
 
-import packaging from "@/assets/object-packaging-simple.jpg";
+import packaging from "@/assets/object-packaging-mint.jpg";
 import typography from "@/assets/object-typography-simple.jpg";
 import collage from "@/assets/object-collage.jpg";
 import editorial from "@/assets/object-editorial.jpg";
