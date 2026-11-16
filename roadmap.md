@@ -28,3 +28,5 @@
 - [x] Sustituir elementos flotantes de la portada por una composición fotográfica editorial estática; verificado en 1280, 575 y 390 px, sin desbordamientos y con acceso al catálogo.
 - [x] Renovar las 12 portadas con composiciones editoriales de color, recuperar los 21 originales sin desaturar y actualizar la imagen de portada; catálogo, curso y acceso verificados en ordenador y móvil.
 - [x] Quitar el borde exterior de las tarjetas y renovar las 12 portadas con objetos recortados y fondos suaves de color; catálogo verificado en ordenador y móvil, sin desbordamientos ni errores, y navegación a curso comprobada.
+- [x] Simplificar las portadas de Motion graphics, Animación de logotipos, Packaging y Tipografía; catálogo y páginas de curso verificados.
+- [x] Actualizar las imágenes del Hero de la portada al estilo simplificado actual; comprobado sin recortes en 1280 y 390 px.
