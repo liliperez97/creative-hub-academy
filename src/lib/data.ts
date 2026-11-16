@@ -1,9 +1,9 @@
 import branding from "@/assets/object-brand.jpg";
 import ilustracion from "@/assets/object-illustration.jpg";
-import motion from "@/assets/object-motion.jpg";
+import motion from "@/assets/object-motion-simple.jpg";
 import diseno from "@/assets/object-graphic.jpg";
 import naming from "@/assets/object-naming.jpg";
-import logoAnimado from "@/assets/object-logo-motion.jpg";
+import logoAnimado from "@/assets/object-logo-motion-simple.jpg";
 
 export type Category = "diseno" | "branding" | "ilustracion" | "motion";
 export const CATEGORIES: { id: Category | "all"; label: string }[] = [
@@ -106,8 +106,8 @@ export const COURSES: Course[] = [
   },
 ];
 
-import packaging from "@/assets/object-packaging.jpg";
-import typography from "@/assets/object-typography.jpg";
+import packaging from "@/assets/object-packaging-simple.jpg";
+import typography from "@/assets/object-typography-simple.jpg";
 import collage from "@/assets/object-collage.jpg";
 import editorial from "@/assets/object-editorial.jpg";
 import threeD from "@/assets/object-3d.jpg";
