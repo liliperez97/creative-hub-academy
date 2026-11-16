@@ -232,8 +232,8 @@ h1.hero-mega { font-family:var(--font-sans); font-weight:800 !important; font-si
 
 /* Static editorial artwork keeps the title and imagery separate. */
 .hero-stage{position:relative}
-.hero-editorial{display:block;width:100%;height:156px;object-fit:cover;object-position:center}
-@media(max-width:767px){.hero-editorial{height:112px}}
+.hero-editorial{display:block;width:100%;max-width:760px;height:auto;margin-inline:auto;border-radius:20px}
+@media(max-width:767px){.hero-editorial{max-width:100%;border-radius:16px}}
 /* Course cards: clean image + body */
 .course-card{display:flex;flex-direction:column;background:transparent;border:0;border-radius:0;padding:0;transition:transform .3s}
 .course-card:hover,.course-card:active{transform:translateY(-2px)}
