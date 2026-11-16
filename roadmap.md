@@ -31,3 +31,5 @@
 - [x] Simplificar las portadas de Motion graphics, Animación de logotipos, Packaging y Tipografía; catálogo y páginas de curso verificados.
 - [x] Actualizar las imágenes del Hero de la portada al estilo simplificado actual; comprobado sin recortes en 1280 y 390 px.
 - [x] Cambiar el verde del emblema y de la A a azul cobalto, añadir manchas de fondo a las cuatro portadas simplificadas y mantener la cabecera coherente; imágenes comprobadas en ordenador y móvil.
+- [x] Simplificar las portadas de Ilustración digital y Dirección de arte para marcas conservando la mancha de color de fondo.
+- [x] Eliminar la imagen de la franja del Hero de la portada.
