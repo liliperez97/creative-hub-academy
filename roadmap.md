@@ -30,3 +30,4 @@
 - [x] Quitar el borde exterior de las tarjetas y renovar las 12 portadas con objetos recortados y fondos suaves de color; catálogo verificado en ordenador y móvil, sin desbordamientos ni errores, y navegación a curso comprobada.
 - [x] Simplificar las portadas de Motion graphics, Animación de logotipos, Packaging y Tipografía; catálogo y páginas de curso verificados.
 - [x] Actualizar las imágenes del Hero de la portada al estilo simplificado actual; comprobado sin recortes en 1280 y 390 px.
+- [x] Cambiar el verde del emblema y de la A a azul cobalto, añadir manchas de fondo a las cuatro portadas simplificadas y mantener la cabecera coherente; imágenes comprobadas en ordenador y móvil.
