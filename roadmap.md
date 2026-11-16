@@ -33,5 +33,5 @@
 - [x] Cambiar el verde del emblema y de la A a azul cobalto, añadir manchas de fondo a las cuatro portadas simplificadas y mantener la cabecera coherente; imágenes comprobadas en ordenador y móvil.
 - [x] Simplificar las portadas de Ilustración digital y Dirección de arte para marcas conservando la mancha de color de fondo.
 - [x] Eliminar la imagen de la franja del Hero de la portada.
-- [ ] Cambiar el color de la forma 3D de Animación de logotipos y de las letras 3D de Tipografía; falta confirmar el color.
-- [ ] Centrar la cámara dentro de la portada de Dirección de arte para marcas.
+- [x] Cambiar el color de la forma 3D de Animación de logotipos y de las letras 3D de Tipografía a coral y verde menta; portadas comprobadas en la vista previa.
+- [x] Centrar la cámara dentro de la portada de Dirección de arte para marcas; portada comprobada en la vista previa.
