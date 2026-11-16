@@ -263,3 +263,4 @@ h1.hero-mega { font-family:var(--font-sans); font-weight:800 !important; font-si
 @media(max-width:640px){.course-card{max-width:340px;margin-inline:auto}}
 .course-body .course-pill{width:auto;flex:none;height:36px;padding-inline:14px;background:var(--accent);color:var(--accent-foreground);box-shadow:none}
 .course-body .course-portrait-description{min-height:3em}
+@media(max-width:900px){.hero-chip{display:none}}
