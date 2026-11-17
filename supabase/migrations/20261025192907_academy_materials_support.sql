@@ -1,0 +1,11 @@
+CREATE TABLE public.lesson_assets(id uuid PRIMARY KEY DEFAULT gen_random_uuid(),course_id text NOT NULL REFERENCES public.courses(id),lesson_id text NOT NULL,path text NOT NULL,filename text NOT NULL,kind text NOT NULL CHECK(kind IN ('video','descarga')));
+GRANT SELECT,INSERT,UPDATE,DELETE ON public.lesson_assets TO authenticated;GRANT ALL ON public.lesson_assets TO service_role;
+ALTER TABLE public.lesson_assets ENABLE ROW LEVEL SECURITY;
+CREATE POLICY assets_read ON public.lesson_assets FOR SELECT TO authenticated USING(public.course_access(course_id));
+CREATE POLICY assets_admin ON public.lesson_assets FOR ALL TO authenticated USING(public.has_role(auth.uid(),'admin')) WITH CHECK(public.has_role(auth.uid(),'admin'));
+CREATE POLICY materials_admin ON storage.objects FOR ALL TO authenticated USING(bucket_id='course-materials' AND public.has_role(auth.uid(),'admin')) WITH CHECK(bucket_id='course-materials' AND public.has_role(auth.uid(),'admin'));
+CREATE POLICY materials_student ON storage.objects FOR SELECT TO authenticated USING(bucket_id='course-materials' AND public.course_access(split_part(name,'/',1)));
+CREATE FUNCTION public.limit_support_submission() RETURNS trigger LANGUAGE plpgsql SECURITY DEFINER SET search_path=public AS $$ BEGIN IF (SELECT count(*) FROM public.support_submissions WHERE user_id=new.user_id AND created_at>now()-interval '1 hour')>=5 THEN RAISE EXCEPTION 'Vous avez atteint la limite de demandes. Réessayez plus tard.'; END IF; RETURN new; END $$;
+CREATE TRIGGER support_limit BEFORE INSERT ON public.support_submissions FOR EACH ROW EXECUTE FUNCTION public.limit_support_submission();
+CREATE POLICY progress_admin_read ON public.lesson_progress FOR SELECT TO authenticated USING(public.has_role(auth.uid(),'admin'));
+CREATE POLICY courses_enrolled_read ON public.courses FOR SELECT TO authenticated USING(public.course_access(id));

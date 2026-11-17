@@ -1,13 +1,11 @@
-<!-- LOVABLE:BEGIN -->
 > [!IMPORTANT]
-> This project is connected to [Lovable](https://lovable.dev). Avoid rewriting
-> published git history — force pushing, or rebasing/amending/squashing commits
-> that are already pushed — as it rewrites history on Lovable's side and the
-> user will likely lose their project history.
+> Never commit directly to `main`: it is production and deploys to Vercel on every merge.
+> Work on a `feature/`, `fix/` or `chore/` branch, open a Pull Request, test it on the
+> Vercel Preview (staging), then merge. Do not rewrite published history (no force push,
+> no amending or rebasing pushed commits). See "Flujo de trabajo con ramas" in README.md.
 >
-> Commits you push to the connected branch sync back to Lovable and show up in
-> the editor, so keep the branch in a working state.
-<!-- LOVABLE:END -->
+> Database changes go in a new file in `supabase/migrations`; never change the schema by hand.
+> The project is no longer edited in Lovable.
 
 The app source was imported from the user's ZIP (creative-academy-hub-main). Keep the Lovable-generated Supabase integration files (`integrations/supabase/client.ts` with brokeredPreviewStorage, `client.server.ts`, `auth-middleware.ts`); `auth-attacher.ts` comes from the import and supplies the bearer-token function middleware in `src/start.ts`.
 

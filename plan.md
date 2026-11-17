@@ -1,0 +1,164 @@
+# Plan de trabajo — Academia Creativa
+
+Plan para las cuatro partes de la siguiente fase: entorno profesional, pagos con Stripe, emails con Resend y mejoras con Claude Code.
+
+## Punto de partida
+
+Lo que hay hoy en el proyecto y que condiciona el plan:
+
+- **El botón "Comprar ahora" ya existe**, pero no hace nada. La página dice "Las compras todavía no están disponibles".
+- **La tabla `enrollments` ya tiene `payment_status`**, y el acceso ya depende de que valga `paid` (o de un acceso manual). Le falta guardar el identificador del pago de Stripe y una forma de evitar que una compra se apunte dos veces.
+- **No se guarda cuándo entra un alumno a un curso.** Solo se guarda cuándo completa una lección (`lesson_progress.completed_at`). Para el recordatorio de las dos semanas hay que empezar a guardarlo.
+- **El repositorio no tiene el esquema completo de la base de datos.** Las tablas principales se crearon directamente en Supabase y no hay migraciones para ellas.
+- **El README actual es el de Lovable**, con una frase pegada por error.
+- **La configuración de Lovable prepara la app para Cloudflare**, no para Vercel. Hay que comprobarlo pronto.
+- **Lovable sube sus cambios directamente a `main`.** Eso choca con la regla de "nada va directo a `main`".
+
+---
+
+## Parte 1 — Entorno profesional
+
+_Va primero: todo lo demás se apoya en esto._ Rama: `chore/entorno`.
+
+### 1.1 Preparar el repositorio
+
+- [x] Crear `.env.example` con los nombres de las variables, sin valores, y sacar `.env` de git. Hoy `.env` está subido; solo tiene la clave pública, pero no es buena práctica.
+- [x] Bajar el esquema real de Supabase a `supabase/migrations`, para que cualquiera pueda recrear la base de datos desde cero.
+- [x] Añadir un script `dev:local` en `package.json` para no tener que recordar el comando largo de arranque (`node --use-system-ca --env-file=.env …`).
+
+### 1.2 README escrito para alguien que no conoce el proyecto
+
+- [x] Qué es Academia Creativa, para quién es y qué puede hacer cada perfil (visitante, alumno, administración).
+- [x] Tecnologías usadas y cómo se organiza el código.
+- [x] Cómo arrancarlo en local desde cero: requisitos, variables de entorno, base de datos, Stripe y el proxy de empresa.
+- [x] Cómo ejecutar los tests y cómo desplegar.
+- [x] El flujo de trabajo con ramas (ver 1.4).
+
+### 1.3 Despliegue en Vercel
+
+- [x] Comprobar primero que la app compila para Vercel (`NITRO_PRESET=vercel`). Es el mayor riesgo técnico de esta parte.
+- [ ] Conectar el repositorio a Vercel:
+  - Rama `main` → **Producción**: la URL que le darías a Laura.
+  - Cualquier otra rama → **Preview**: una URL propia por rama, que hace de staging.
+- [ ] Configurar las variables de entorno en Vercel. Las secretas (Supabase `service_role`, Stripe y Resend) solo van en el servidor.
+- [ ] Añadir las URLs de Vercel a las URLs permitidas para el inicio de sesión en Supabase.
+
+### 1.4 Flujo de ramas
+
+- [x] Flujo: rama `feature/…` o `fix/…` → Pull Request → revisar la Preview de Vercel → merge a `main` → producción.
+- [ ] Proteger `main` en GitHub para que no se pueda subir nada sin Pull Request.
+- [x] Documentarlo en el README.
+
+---
+
+## Parte 2 — Pagos con Stripe (modo test)
+
+Rama: `feature/stripe-checkout`.
+
+### 2.1 Base de datos
+
+- [ ] Añadir a `enrollments`: `stripe_session_id` (único), `amount_paid` y `confirmation_email_sent_at`.
+- [ ] Añadir una restricción única de usuario + curso, para que una compra no se pueda registrar dos veces.
+
+### 2.2 Iniciar la compra
+
+- [ ] Al pulsar "Comprar", una función del servidor crea la sesión de pago de Stripe Checkout y abre la página de pago.
+- [ ] El precio se lee de la base de datos, nunca de lo que envía el navegador.
+- [ ] La sesión lleva el usuario y el curso.
+- [ ] Si el alumno no ha iniciado sesión, va primero al login y después vuelve al curso.
+- [ ] Si ya tiene el curso, no se le cobra de nuevo: va directamente al curso.
+
+### 2.3 El momento delicado: del pago confirmado al acceso activado
+
+- [ ] **La fuente de verdad es el webhook de Stripe.** Es una ruta `/api/stripe/webhook` que comprueba la firma de Stripe y, con el evento `checkout.session.completed`, registra la compra.
+- [ ] **Una única función `fulfillOrder` que puede ejecutarse varias veces sin efectos duplicados.** Stripe reenvía los webhooks si algo falla. Gracias al identificador único de la sesión de pago, procesar el mismo pago dos veces no crea dos compras ni manda dos emails.
+- [ ] **Respaldo en la página de éxito.** Si el alumno vuelve de Stripe antes de que llegue el webhook, la página consulta el pago directamente a Stripe y llama a la misma `fulfillOrder`. Mientras tanto muestra "Activando tu acceso…" hasta que el curso está disponible. Así el acceso es inmediato aunque el webhook tarde o falle.
+
+### 2.4 Pago fallido
+
+- [ ] Si la tarjeta es rechazada, Stripe Checkout muestra el error y deja reintentar.
+- [ ] Si el alumno cancela, vuelve al curso con un mensaje claro y el botón "Comprar" disponible otra vez.
+- [ ] Las sesiones de pago caducadas o fallidas no dan acceso.
+
+### 2.5 Pruebas
+
+- [ ] Tests de `fulfillOrder`: pago correcto, el mismo webhook repetido y firma no válida.
+- [ ] Prueba completa con las tarjetas de prueba de Stripe: `4242 4242 4242 4242` para un pago correcto y `4000 0000 0000 0002` para uno rechazado.
+- [ ] En local, recibir los webhooks con Stripe CLI. Ojo con el proxy de la empresa, que puede bloquear esas conexiones.
+
+---
+
+## Parte 3 — Emails con Resend
+
+Rama: `feature/emails`. La confirmación de compra depende de la Parte 2.
+
+### 3.1 Base común
+
+- [ ] Un módulo de emails con la identidad de Academia Creativa: tipografías, colores, tono y firma de Laura.
+- [ ] Plantillas escritas con React Email, para poder verlas y probarlas antes de enviarlas.
+
+### 3.2 Bienvenida
+
+- [ ] Se envía cuando se crea el perfil del alumno, usando un webhook de base de datos de Supabase o un trigger.
+- [ ] Guardar la fecha en `profiles.welcome_email_sent_at` para que nunca se envíe dos veces.
+- [ ] Incluye el nombre del alumno y un mensaje con la identidad de la academia, no una plantilla genérica.
+
+### 3.3 Confirmación de compra
+
+- [ ] La envía `fulfillOrder` justo después de registrar la compra.
+- [ ] Asunto con el nombre del curso: «Ya tienes acceso a _{nombre del curso}_».
+- [ ] Incluye un enlace directo al curso.
+- [ ] Gracias a `confirmation_email_sent_at`, solo se envía una vez.
+
+### 3.4 Recordatorio de actividad
+
+- [ ] Añadir `enrollments.last_accessed_at`, que se actualiza cada vez que el alumno abre el curso.
+- [ ] Crear la función `inactive_enrollments(dias)`. Criterio: compras con acceso cuya última actividad tiene más de 14 días. La última actividad es la fecha más reciente entre el último acceso, la última lección completada y la fecha de compra.
+- [ ] Separar la lógica de detección en una función pura, con tests de los casos límite: 13 días, 15 días, nunca ha entrado, acceso revocado y curso completado.
+- [ ] Botón en Administración para ver la lista y enviar los recordatorios a mano. El envío automático con Vercel Cron queda como siguiente paso.
+
+---
+
+## Parte 4 — Tres mejoras con Claude Code
+
+Candidatas reales de esta sesión, con sus prompts guardados en el historial:
+
+1. **Arrancar el proyecto en local.** Faltaban las claves de Supabase en el servidor y el proxy de la empresa bloqueaba las conexiones. Lovable no lo podía ver, porque funciona en sus propios servidores.
+2. **Vulnerabilidades de las dependencias.** Vite y Zod, actualizados con tests y build verificados.
+3. **Limpieza del código generado.** Archivos en una sola línea, código sin usar y la comprobación de admin repetida.
+
+Se pueden cambiar por otras que molestaran de verdad en Lovable.
+
+- [ ] Documentar cada mejora en `docs/mejoras-claude-code.md` con:
+  - qué problema había;
+  - por qué usar Claude Code y no Lovable;
+  - el prompt exacto;
+  - el resultado.
+
+---
+
+## Orden de trabajo
+
+1. **Parte 1**, en la rama `chore/entorno`. A partir de aquí, todo pasa por Pull Request.
+2. **Parte 2**, en `feature/stripe-checkout`, probada en la Preview de Vercel.
+3. **Parte 3**, en `feature/emails`.
+4. **Parte 4**: se documenta al final, cuando ya se ha visto todo el proceso.
+
+---
+
+## Decisiones tomadas
+
+1. **Cuentas: las crea Liliana.** Las claves se configuran como variables de entorno, nunca se pegan en el chat.
+   - [ ] Vercel, conectada a GitHub.
+   - [ ] Stripe, en modo test.
+   - [ ] Resend.
+   - [ ] Segundo proyecto de Supabase para staging (ver punto 4).
+2. **Emails sin dominio propio, de momento.** Se envían desde la dirección de pruebas de Resend (`onboarding@resend.dev`), que solo puede enviar al email de la cuenta de Resend. Todas las pruebas se hacen con ese email. Cuando haya dominio, basta con verificarlo en Resend y cambiar el remitente en una variable de entorno.
+3. **Se deja de usar Lovable.** A partir de ahora todo el desarrollo pasa por ramas y Pull Requests.
+   - [ ] Desconectar la integración de Lovable con GitHub, para que no pueda volver a subir cambios a `main`.
+   - [x] Quitar del repositorio las notas de sincronización con Lovable (`AGENTS.md`, README).
+4. **Staging con su propia base de datos.** Se crea un segundo proyecto de Supabase solo para staging:
+   - Producción (`main`) → proyecto de Supabase actual, con los datos reales de Laura.
+   - Preview de Vercel (cualquier otra rama) → proyecto de Supabase de staging, con datos de prueba.
+
+   Así las compras, alumnos y emails de prueba no se mezclan con los datos reales. El esquema se crea en staging a partir de las migraciones de `supabase/migrations` (tarea 1.1).
