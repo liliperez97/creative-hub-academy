@@ -179,11 +179,7 @@ export function DemoStudent({ courses }: { courses: Course[] }) {
                       >
                         {playing ? <Pause /> : <Play />}
                       </Button>
-                      <p className="text-xs">
-                        {playing
-                          ? "Vista previa"
-                          : "Lección"}
-                      </p>
+                      <p className="text-xs">{playing ? "Vista previa" : "Lección"}</p>
                     </div>
                     <div className="demo-video-controls">
                       <Button
@@ -378,9 +374,7 @@ export function DemoStudent({ courses }: { courses: Course[] }) {
             </div>
             <div>
               <h2 className="text-4xl">Lili Pérez.</h2>
-              <p className="mt-2 text-sm text-muted-foreground">
-                Alumno desde septiembre de 2026
-              </p>
+              <p className="mt-2 text-sm text-muted-foreground">Alumno desde septiembre de 2026</p>
             </div>
           </div>
           <div className="mt-8 grid grid-cols-2 gap-6 md:grid-cols-4">

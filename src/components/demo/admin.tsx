@@ -678,11 +678,7 @@ function StudentManager({ courses }: { courses: Course[] }) {
                                   ),
                                 );
                               }
-                              toast.success(
-                                active
-                                  ? "Acceso retirado"
-                                  : "Acceso manual concedido",
-                              );
+                              toast.success(active ? "Acceso retirado" : "Acceso manual concedido");
                             }}
                           >
                             {active ? <X /> : <Plus />}
@@ -713,8 +709,10 @@ function SalesMetrics({ courses }: { courses: Course[] }) {
   const revenue = rows.reduce((n, r) => n + r.revenue, 0);
   const units = rows.reduce((n, r) => n + r.units, 0);
   const timeline = Array.from({ length: 10 }, (_, i) => ({
-    day: new Date(Date.UTC(2026, 9, 15) - Math.round(((9 - i) * range) / 9) * 86400000).toLocaleDateString('es-ES', { day: '2-digit', month: '2-digit', timeZone: 'UTC' }),
-    revenue: Math.round(revenue * (0.6 + (i % 4) * 0.24) / 9.12),
+    day: new Date(
+      Date.UTC(2026, 9, 15) - Math.round(((9 - i) * range) / 9) * 86400000,
+    ).toLocaleDateString("es-ES", { day: "2-digit", month: "2-digit", timeZone: "UTC" }),
+    revenue: Math.round((revenue * (0.6 + (i % 4) * 0.24)) / 9.12),
   }));
   return (
     <>
@@ -733,7 +731,7 @@ function SalesMetrics({ courses }: { courses: Course[] }) {
           ))}
         </div>
       </div>
-      
+
       <div className="mt-7 grid grid-cols-2 gap-x-6 gap-y-7 xl:grid-cols-4">
         {[
           ["Ingresos brutos", eur(revenue), "+12,4% vs periodo anterior"],

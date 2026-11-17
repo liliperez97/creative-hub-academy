@@ -25,9 +25,7 @@ function Demo() {
   return (
     <PageShell>
       <div className="container-app py-12">
-        <p className="eyebrow text-accent">
-          {admin ? "Administración" : "Mi aprendizaje"}
-        </p>
+        <p className="eyebrow text-accent">{admin ? "Administración" : "Mi aprendizaje"}</p>
         <h1 className="mt-5 text-5xl md:text-6xl">
           {admin ? "Tu academia." : "Sigue tu curiosidad."}
         </h1>
