@@ -35,3 +35,5 @@
 - [x] Eliminar la imagen de la franja del Hero de la portada.
 - [x] Cambiar el color de la forma 3D de Animación de logotipos y de las letras 3D de Tipografía a coral y verde menta; portadas comprobadas en la vista previa.
 - [x] Centrar la cámara dentro de la portada de Dirección de arte para marcas; portada comprobada en la vista previa.
+- [x] Separar el botón «Explorar cursos» de la franja de datos del Hero.
+- [x] Eliminar la etiqueta de categoría superpuesta de todas las tarjetas de curso.

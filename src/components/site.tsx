@@ -7,7 +7,7 @@ import { useAuth } from "@/lib/auth";
 import { supabase } from "@/integrations/supabase/client";
 import { useAccount } from "@/lib/academy";
 import { panelForRole } from "@/lib/auth-state";
-import { categoryLabel, eur, courseHours, type Course } from "@/lib/data";
+import { eur, courseHours, type Course } from "@/lib/data";
 import { Button } from "@/components/ui/button";
 export function Logo() {
   return (
@@ -157,10 +157,6 @@ export function CourseCard({ course }: { course: Course }) {
     <article className="course-card group">
       <Link to="/cursos/$slug" params={{ slug: course.slug }} className="course-media">
         <img src={course.cover} alt={course.title} loading="lazy" width={768} height={1024} className="course-portrait-image" />
-        <span className="course-media-pill">
-          <span className="truncate">{categoryLabel(course.category)}</span>
-          <span className="course-media-arrow"><ArrowUpRight className="size-3.5" /></span>
-        </span>
       </Link>
       <div className="course-body">
         <span className="inline-flex items-center gap-1 text-xs text-muted-foreground">
