@@ -46,7 +46,7 @@ _Va primero: todo lo demás se apoya en esto._ Rama: `chore/entorno`.
 ### 1.4 Flujo de ramas
 
 - [x] Flujo: rama `feature/…` o `fix/…` → Pull Request → revisar la Preview de Vercel → merge a `main` → producción.
-- [ ] Proteger `main` en GitHub para que no se pueda subir nada sin Pull Request.
+- [x] Proteger `main`: **solo con la regla, sin bloqueo técnico.** En repositorios privados, el bloqueo de GitHub necesita GitHub Pro. La regla está escrita en el README y en `AGENTS.md`. Si más adelante se contrata Pro: Settings → Rules → Rulesets, exigiendo Pull Request y bloqueando force push y borrado.
 - [x] Documentarlo en el README.
 
 ---
