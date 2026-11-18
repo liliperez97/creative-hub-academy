@@ -57,7 +57,7 @@ Rama: `feature/stripe-checkout`.
 
 ### 2.1 Base de datos
 
-- [x] Añadir a `enrollments`: `stripe_session_id` (único), `amount_paid` y `confirmation_email_sent_at`. Migración `20261118195542_stripe_checkout.sql`, **pendiente de aplicar** en Supabase.
+- [x] Añadir a `enrollments`: `stripe_session_id` (único), `amount_paid` y `confirmation_email_sent_at`. Migración `20261118200335_stripe_checkout.sql`, aplicada en Supabase.
 - [x] Restricción única de usuario + curso: ya existía desde `academy_core`.
 
 ### 2.2 Iniciar la compra
