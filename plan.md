@@ -37,10 +37,10 @@ _Va primero: todo lo demás se apoya en esto._ Rama: `chore/entorno`.
 ### 1.3 Despliegue en Vercel
 
 - [x] Comprobar primero que la app compila para Vercel (`NITRO_PRESET=vercel`). Es el mayor riesgo técnico de esta parte.
-- [ ] Conectar el repositorio a Vercel:
+- [x] Conectar el repositorio a Vercel:
   - Rama `main` → **Producción**: la URL que le darías a Laura.
   - Cualquier otra rama → **Preview**: una URL propia por rama, que hace de staging.
-- [ ] Configurar las variables de entorno en Vercel, para Production y Preview (mismo Supabase en los dos). Las secretas (Supabase `service_role`, Stripe y Resend) solo van en el servidor.
+- [x] Configurar las variables de entorno en Vercel, para Production y Preview (mismo Supabase en los dos). Las secretas (Supabase `service_role`, Stripe y Resend) solo van en el servidor.
 - [ ] Añadir las URLs de Vercel a las URLs permitidas para el inicio de sesión en Supabase.
 
 ### 1.4 Flujo de ramas
@@ -149,7 +149,7 @@ Se pueden cambiar por otras que molestaran de verdad en Lovable.
 ## Decisiones tomadas
 
 1. **Cuentas: las crea Liliana.** Las claves se configuran como variables de entorno, nunca se pegan en el chat.
-   - [ ] Vercel, conectada a GitHub.
+   - [x] Vercel, conectada a GitHub.
    - [ ] Stripe, en modo test.
    - [ ] Resend.
 2. **Emails sin dominio propio, de momento.** Se envían desde la dirección de pruebas de Resend (`onboarding@resend.dev`), que solo puede enviar al email de la cuenta de Resend. Todas las pruebas se hacen con ese email. Cuando haya dominio, basta con verificarlo en Resend y cambiar el remitente en una variable de entorno.
