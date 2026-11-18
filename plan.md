@@ -41,7 +41,7 @@ _Va primero: todo lo demás se apoya en esto._ Rama: `chore/entorno`.
   - Rama `main` → **Producción**: la URL que le darías a Laura.
   - Cualquier otra rama → **Preview**: una URL propia por rama, que hace de staging.
 - [x] Configurar las variables de entorno en Vercel, para Production y Preview (mismo Supabase en los dos). Las secretas (Supabase `service_role`, Stripe y Resend) solo van en el servidor.
-- [ ] Añadir las URLs de Vercel a las URLs permitidas para el inicio de sesión en Supabase.
+- [x] Añadir las URLs de Vercel a las URLs permitidas para el inicio de sesión en Supabase.
 
 ### 1.4 Flujo de ramas
 
