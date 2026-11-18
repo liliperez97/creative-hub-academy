@@ -82,7 +82,7 @@ supabase/migrations/         Historial completo del esquema de la base de datos
 
 - **Node.js 22.15 o superior** (recomendado: 24). Compruébalo con `node -v`.
 - **Git**.
-- Acceso a un proyecto de Supabase. Para desarrollar, usa el de **staging**, nunca el de producción (ver [Entornos](#entornos-y-despliegue)).
+- Acceso al proyecto de Supabase de la academia (ver [Entornos](#entornos-y-despliegue)).
 
 ### 2. Clonar e instalar
 
@@ -127,7 +127,7 @@ select public.set_user_role('tu@email.com', 'admin');
 
 Todo el esquema (tablas, permisos, funciones y datos iniciales del catálogo) está en [`supabase/migrations`](supabase/migrations), en orden cronológico. Es la fuente de verdad: cualquier cambio en la base de datos se hace con una migración nueva, nunca a mano desde el panel de Supabase.
 
-**Crear la base de datos en un proyecto de Supabase nuevo** (por ejemplo, staging), con la [CLI de Supabase](https://supabase.com/docs/guides/local-development/cli/getting-started):
+**Crear la base de datos en un proyecto de Supabase nuevo** (por ejemplo, para separar staging en el futuro), con la [CLI de Supabase](https://supabase.com/docs/guides/local-development/cli/getting-started):
 
 ```bash
 npx supabase login
@@ -163,15 +163,19 @@ Antes de abrir un Pull Request, los tests, los tipos y el lint tienen que pasar.
 
 ## Entornos y despliegue
 
-| Entorno                         | Se despliega desde                                               | Base de datos          | Para qué                                     |
-| ------------------------------- | ---------------------------------------------------------------- | ---------------------- | -------------------------------------------- |
-| **Local**                       | Tu ordenador                                                     | Supabase de staging    | Desarrollar                                  |
-| **Staging** (Preview de Vercel) | Cualquier rama que no sea `main`. Cada rama tiene su propia URL. | Supabase de staging    | Probar cambios antes de publicarlos          |
-| **Producción**                  | La rama `main`                                                   | Supabase de producción | La web real, la que usan Laura y los alumnos |
+| Entorno                         | Se despliega desde                                               | Para qué                                     |
+| ------------------------------- | ---------------------------------------------------------------- | -------------------------------------------- |
+| **Local**                       | Tu ordenador                                                     | Desarrollar                                  |
+| **Staging** (Preview de Vercel) | Cualquier rama que no sea `main`. Cada rama tiene su propia URL. | Probar cambios antes de publicarlos          |
+| **Producción**                  | La rama `main`                                                   | La web real, la que usan Laura y los alumnos |
+
+Los tres entornos usan **el mismo proyecto de Supabase**, para simplificar. Lo que separa staging de producción es el código, no los datos.
+
+> **Cuidado:** lo que hagas en local o en una Preview (registrar cuentas, comprar, borrar, dar accesos) cambia los datos reales. Prueba con cuentas de prueba propias y nunca borres ni edites datos de alumnos reales para probar algo. Las migraciones nuevas se aplican sobre la base de datos real: revísalas bien antes.
 
 Vercel despliega solo: al subir una rama crea una Preview, y al hacer merge a `main` actualiza producción. La configuración del build está en [`vercel.json`](vercel.json).
 
-Las variables de entorno se configuran en Vercel → **Settings → Environment Variables**, con valores distintos para _Production_ y _Preview_. Las secretas (como `SUPABASE_SERVICE_ROLE_KEY`) solo se usan en el servidor.
+Las variables de entorno se configuran en Vercel → **Settings → Environment Variables**, marcando _Production_ y _Preview_. Las de Supabase tienen el mismo valor en los dos. Las secretas (como `SUPABASE_SERVICE_ROLE_KEY`) se marcan como _Sensitive_ y solo se usan en el servidor.
 
 ## Flujo de trabajo con ramas
 

@@ -40,7 +40,7 @@ _Va primero: todo lo demás se apoya en esto._ Rama: `chore/entorno`.
 - [ ] Conectar el repositorio a Vercel:
   - Rama `main` → **Producción**: la URL que le darías a Laura.
   - Cualquier otra rama → **Preview**: una URL propia por rama, que hace de staging.
-- [ ] Configurar las variables de entorno en Vercel. Las secretas (Supabase `service_role`, Stripe y Resend) solo van en el servidor.
+- [ ] Configurar las variables de entorno en Vercel, para Production y Preview (mismo Supabase en los dos). Las secretas (Supabase `service_role`, Stripe y Resend) solo van en el servidor.
 - [ ] Añadir las URLs de Vercel a las URLs permitidas para el inicio de sesión en Supabase.
 
 ### 1.4 Flujo de ramas
@@ -152,13 +152,12 @@ Se pueden cambiar por otras que molestaran de verdad en Lovable.
    - [ ] Vercel, conectada a GitHub.
    - [ ] Stripe, en modo test.
    - [ ] Resend.
-   - [ ] Segundo proyecto de Supabase para staging (ver punto 4).
 2. **Emails sin dominio propio, de momento.** Se envían desde la dirección de pruebas de Resend (`onboarding@resend.dev`), que solo puede enviar al email de la cuenta de Resend. Todas las pruebas se hacen con ese email. Cuando haya dominio, basta con verificarlo en Resend y cambiar el remitente en una variable de entorno.
 3. **Se deja de usar Lovable.** A partir de ahora todo el desarrollo pasa por ramas y Pull Requests.
    - [ ] Desconectar la integración de Lovable con GitHub, para que no pueda volver a subir cambios a `main`.
    - [x] Quitar del repositorio las notas de sincronización con Lovable (`AGENTS.md`, README).
-4. **Staging con su propia base de datos.** Se crea un segundo proyecto de Supabase solo para staging:
-   - Producción (`main`) → proyecto de Supabase actual, con los datos reales de Laura.
-   - Preview de Vercel (cualquier otra rama) → proyecto de Supabase de staging, con datos de prueba.
-
-   Así las compras, alumnos y emails de prueba no se mezclan con los datos reales. El esquema se crea en staging a partir de las migraciones de `supabase/migrations` (tarea 1.1).
+4. **Una única base de datos para todos los entornos, para simplificar.** Local, Preview de Vercel y producción usan el proyecto de Supabase actual.
+   - Consecuencia: las cuentas, compras y emails de prueba quedan en los datos reales. Se prueba con cuentas de prueba propias, sin tocar alumnos reales.
+   - Las migraciones nuevas se aplican directamente sobre la base de datos real, así que se revisan con cuidado antes.
+   - Mientras Stripe esté en modo test, una compra de prueba da acceso real al curso en esa cuenta. Antes de pasar a cobros reales, conviene revisar y limpiar esas compras de prueba.
+   - Si más adelante hace falta separar staging, las migraciones de `supabase/migrations` permiten crear una segunda base de datos desde cero.

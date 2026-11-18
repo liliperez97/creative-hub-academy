@@ -5,6 +5,7 @@
 > no amending or rebasing pushed commits). See "Flujo de trabajo con ramas" in README.md.
 >
 > Database changes go in a new file in `supabase/migrations`; never change the schema by hand.
+> Local, Preview and production share one Supabase project: migrations and test data hit real data.
 > The project is no longer edited in Lovable.
 
 The app source was imported from the user's ZIP (creative-academy-hub-main). Keep the Lovable-generated Supabase integration files (`integrations/supabase/client.ts` with brokeredPreviewStorage, `client.server.ts`, `auth-middleware.ts`); `auth-attacher.ts` comes from the import and supplies the bearer-token function middleware in `src/start.ts`.
