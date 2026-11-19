@@ -83,8 +83,11 @@ Rama: `feature/stripe-checkout`.
 ### 2.5 Pruebas
 
 - [x] Tests de `fulfillOrder`: pago correcto, el mismo webhook repetido y firma no válida (`src/test/payments.test.ts`).
-- [ ] Prueba completa con las tarjetas de prueba de Stripe: `4242 4242 4242 4242` para un pago correcto y `4000 0000 0000 0002` para uno rechazado.
-- [ ] En local, recibir los webhooks con Stripe CLI. Ojo con el proxy de la empresa, que puede bloquear esas conexiones.
+- [x] Pago correcto con `4242 4242 4242 4242` en la Preview: acceso inmediato desde la página de éxito y, con el webhook configurado, entrega con respuesta 200 y una sola compra en la base de datos.
+- [x] Webhook de la Preview: atraviesa la protección de Vercel con el código «Protection Bypass for Automation» en la URL. `STRIPE_WEBHOOK_SECRET` está solo en Preview.
+- [ ] Al pasar a producción: crear otro webhook en Stripe con la URL de producción (sin código de paso) y guardar su `whsec_…` como `STRIPE_WEBHOOK_SECRET` solo en Production.
+- [ ] Pago rechazado con `4000 0000 0000 0002`: Stripe muestra el error y deja reintentar.
+- [ ] En local, recibir los webhooks con Stripe CLI. Opcional: ya se ha probado en la Preview. Ojo con el proxy de la empresa, que puede bloquear esas conexiones.
 
 ---
 
@@ -150,7 +153,7 @@ Se pueden cambiar por otras que molestaran de verdad en Lovable.
 
 1. **Cuentas: las crea Liliana.** Las claves se configuran como variables de entorno, nunca se pegan en el chat.
    - [x] Vercel, conectada a GitHub.
-   - [ ] Stripe, en modo test.
+   - [x] Stripe, en modo test.
    - [ ] Resend.
 2. **Emails sin dominio propio, de momento.** Se envían desde la dirección de pruebas de Resend (`onboarding@resend.dev`), que solo puede enviar al email de la cuenta de Resend. Todas las pruebas se hacen con ese email. Cuando haya dominio, basta con verificarlo en Resend y cambiar el remitente en una variable de entorno.
 3. **Se deja de usar Lovable.** A partir de ahora todo el desarrollo pasa por ramas y Pull Requests.
