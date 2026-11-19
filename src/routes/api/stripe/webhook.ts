@@ -1,0 +1,23 @@
+import { createFileRoute } from "@tanstack/react-router";
+
+// URL que se configura en Stripe → Developers → Webhooks: <dominio>/api/stripe/webhook
+// Los módulos de servidor se cargan dentro del handler para que no lleguen al navegador.
+export const Route = createFileRoute("/api/stripe/webhook")({
+  server: {
+    handlers: {
+      POST: async ({ request }) => {
+        const [{ supabaseAdmin }, { getStripe, supabaseEnrollmentStore }, { handleStripeWebhook }] =
+          await Promise.all([
+            import("@/integrations/supabase/client.server"),
+            import("@/lib/payments.server"),
+            import("@/lib/stripe-webhook"),
+          ]);
+        return handleStripeWebhook(request, {
+          stripe: getStripe(),
+          secret: process.env["STRIPE_WEBHOOK_SECRET"],
+          store: supabaseEnrollmentStore(supabaseAdmin),
+        });
+      },
+    },
+  },
+});

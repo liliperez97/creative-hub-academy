@@ -10,7 +10,16 @@ import { authOptions, panelForRole } from "@/lib/auth-state";
 import { supabase } from "@/integrations/supabase/client";
 import photo from "@/assets/pastel-login.jpg";
 
+// ?redirect=/cursos/...: después de entrar, vuelve a esa página (por ejemplo, para comprar).
+// Solo se aceptan rutas internas, para que nadie pueda usar el login para redirigir a otra web.
+const safeRedirect = (value: unknown) =>
+  typeof value === "string" && value.startsWith("/") && !value.startsWith("//") ? value : undefined;
+
 export const Route = createFileRoute("/login")({
+  validateSearch: (search: Record<string, unknown>): { redirect?: string } => {
+    const redirect = safeRedirect(search["redirect"]);
+    return redirect ? { redirect } : {};
+  },
   head: () => meta("Acceso y registro", "Inicia sesión o crea tu cuenta en Academia Creativa."),
   component: Login,
 });
@@ -18,6 +27,7 @@ function Login() {
   const auth = useAuth();
   const queryClient = useQueryClient();
   const navigate = useNavigate();
+  const { redirect } = Route.useSearch();
   const [register, setRegister] = useState(false);
   const [showPassword, setShowPassword] = useState(false);
   const [busy, setBusy] = useState(false);
@@ -25,8 +35,10 @@ function Login() {
   const [error, setError] = useState("");
   useEffect(() => {
     if (!auth.loading && auth.account)
-      void navigate({ to: panelForRole(auth.account.role), replace: true });
-  }, [auth.loading, auth.account, navigate]);
+      void (redirect
+        ? navigate({ href: redirect, replace: true })
+        : navigate({ to: panelForRole(auth.account.role), replace: true }));
+  }, [auth.loading, auth.account, navigate, redirect]);
   async function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     setError("");
@@ -42,7 +54,10 @@ function Login() {
           password,
           options: {
             data: { full_name: String(data.get("full_name")).trim() },
-            emailRedirectTo: window.location.origin + "/login",
+            emailRedirectTo:
+              window.location.origin +
+              "/login" +
+              (redirect ? `?redirect=${encodeURIComponent(redirect)}` : ""),
           },
         });
         if (failure) {
@@ -76,7 +91,9 @@ function Login() {
       }
       const account = await queryClient.fetchQuery(authOptions);
       if (!account) throw new Error("No se ha podido comprobar tu cuenta. Inténtalo de nuevo.");
-      await navigate({ to: panelForRole(account.role), replace: true });
+      await (redirect
+        ? navigate({ href: redirect, replace: true })
+        : navigate({ to: panelForRole(account.role), replace: true }));
     } catch (failure) {
       setError(
         failure instanceof Error ? failure.message : "No se pudo conectar. Inténtalo de nuevo.",

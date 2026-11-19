@@ -41,8 +41,7 @@ export function useAccount() {
   const auth = useAuth();
   return useQuery({ ...accountOptions, enabled: !auth.loading && !!auth.account });
 }
-export const canAccess = (e: { payment_status: string; manual_grant: boolean; revoked: boolean }) =>
-  !e.revoked && (e.payment_status === "paid" || e.manual_grant);
+export { canAccess } from "./payments";
 export function meta(title: string, description: string) {
   const t = `${title} — Academia Creativa`;
   return {

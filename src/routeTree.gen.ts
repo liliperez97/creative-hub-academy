@@ -19,8 +19,10 @@ import { Route as DemoRoleRouteImport } from './routes/demo.$role'
 import { Route as AuthenticatedAdminIndexRouteImport } from './routes/_authenticated/admin.index'
 import { Route as AuthenticatedAdminAlumnosRouteImport } from './routes/_authenticated/admin.alumnos'
 import { Route as AuthenticatedAdminVentasRouteImport } from './routes/_authenticated/admin.ventas'
+import { Route as AuthenticatedCompraExitoRouteImport } from './routes/_authenticated/compra.exito'
 import { Route as AuthenticatedMiCuentaIndexRouteImport } from './routes/_authenticated/mi-cuenta.index'
 import { Route as AuthenticatedMiCuentaSlugRouteImport } from './routes/_authenticated/mi-cuenta.$slug'
+import { Route as ApiStripeWebhookRouteImport } from './routes/api/stripe/webhook'
 import { Route as AuthenticatedAdminCursosIdRouteImport } from './routes/_authenticated/admin.cursos.$id'
 
 const IndexRoute = IndexRouteImport.update({
@@ -74,6 +76,12 @@ const AuthenticatedAdminVentasRoute =
     path: '/ventas',
     getParentRoute: () => AuthenticatedAdminRoute,
   } as any)
+const AuthenticatedCompraExitoRoute =
+  AuthenticatedCompraExitoRouteImport.update({
+    id: '/compra/exito',
+    path: '/compra/exito',
+    getParentRoute: () => AuthenticatedRouteRoute,
+  } as any)
 const AuthenticatedMiCuentaIndexRoute =
   AuthenticatedMiCuentaIndexRouteImport.update({
     id: '/mi-cuenta/',
@@ -86,6 +94,11 @@ const AuthenticatedMiCuentaSlugRoute =
     path: '/mi-cuenta/$slug',
     getParentRoute: () => AuthenticatedRouteRoute,
   } as any)
+const ApiStripeWebhookRoute = ApiStripeWebhookRouteImport.update({
+  id: '/api/stripe/webhook',
+  path: '/api/stripe/webhook',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const AuthenticatedAdminCursosIdRoute =
   AuthenticatedAdminCursosIdRouteImport.update({
     id: '/cursos/$id',
@@ -102,7 +115,9 @@ export interface FileRoutesByFullPath {
   '/demo/$role': typeof DemoRoleRoute
   '/admin/alumnos': typeof AuthenticatedAdminAlumnosRoute
   '/admin/ventas': typeof AuthenticatedAdminVentasRoute
+  '/compra/exito': typeof AuthenticatedCompraExitoRoute
   '/mi-cuenta/$slug': typeof AuthenticatedMiCuentaSlugRoute
+  '/api/stripe/webhook': typeof ApiStripeWebhookRoute
   '/admin/': typeof AuthenticatedAdminIndexRoute
   '/mi-cuenta/': typeof AuthenticatedMiCuentaIndexRoute
   '/admin/cursos/$id': typeof AuthenticatedAdminCursosIdRoute
@@ -115,7 +130,9 @@ export interface FileRoutesByTo {
   '/demo/$role': typeof DemoRoleRoute
   '/admin/alumnos': typeof AuthenticatedAdminAlumnosRoute
   '/admin/ventas': typeof AuthenticatedAdminVentasRoute
+  '/compra/exito': typeof AuthenticatedCompraExitoRoute
   '/mi-cuenta/$slug': typeof AuthenticatedMiCuentaSlugRoute
+  '/api/stripe/webhook': typeof ApiStripeWebhookRoute
   '/admin': typeof AuthenticatedAdminIndexRoute
   '/mi-cuenta': typeof AuthenticatedMiCuentaIndexRoute
   '/admin/cursos/$id': typeof AuthenticatedAdminCursosIdRoute
@@ -131,7 +148,9 @@ export interface FileRoutesById {
   '/demo/$role': typeof DemoRoleRoute
   '/_authenticated/admin/alumnos': typeof AuthenticatedAdminAlumnosRoute
   '/_authenticated/admin/ventas': typeof AuthenticatedAdminVentasRoute
+  '/_authenticated/compra/exito': typeof AuthenticatedCompraExitoRoute
   '/_authenticated/mi-cuenta/$slug': typeof AuthenticatedMiCuentaSlugRoute
+  '/api/stripe/webhook': typeof ApiStripeWebhookRoute
   '/_authenticated/admin/': typeof AuthenticatedAdminIndexRoute
   '/_authenticated/mi-cuenta/': typeof AuthenticatedMiCuentaIndexRoute
   '/_authenticated/admin/cursos/$id': typeof AuthenticatedAdminCursosIdRoute
@@ -147,7 +166,9 @@ export interface FileRouteTypes {
     | '/demo/$role'
     | '/admin/alumnos'
     | '/admin/ventas'
+    | '/compra/exito'
     | '/mi-cuenta/$slug'
+    | '/api/stripe/webhook'
     | '/admin/'
     | '/mi-cuenta/'
     | '/admin/cursos/$id'
@@ -160,7 +181,9 @@ export interface FileRouteTypes {
     | '/demo/$role'
     | '/admin/alumnos'
     | '/admin/ventas'
+    | '/compra/exito'
     | '/mi-cuenta/$slug'
+    | '/api/stripe/webhook'
     | '/admin'
     | '/mi-cuenta'
     | '/admin/cursos/$id'
@@ -175,7 +198,9 @@ export interface FileRouteTypes {
     | '/demo/$role'
     | '/_authenticated/admin/alumnos'
     | '/_authenticated/admin/ventas'
+    | '/_authenticated/compra/exito'
     | '/_authenticated/mi-cuenta/$slug'
+    | '/api/stripe/webhook'
     | '/_authenticated/admin/'
     | '/_authenticated/mi-cuenta/'
     | '/_authenticated/admin/cursos/$id'
@@ -188,6 +213,7 @@ export interface RootRouteChildren {
   ResetPasswordRoute: typeof ResetPasswordRoute
   CursosSlugRoute: typeof CursosSlugRoute
   DemoRoleRoute: typeof DemoRoleRoute
+  ApiStripeWebhookRoute: typeof ApiStripeWebhookRoute
 }
 
 declare module '@tanstack/react-router' {
@@ -262,6 +288,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthenticatedAdminVentasRouteImport
       parentRoute: typeof AuthenticatedAdminRoute
     }
+    '/_authenticated/compra/exito': {
+      id: '/_authenticated/compra/exito'
+      path: '/compra/exito'
+      fullPath: '/compra/exito'
+      preLoaderRoute: typeof AuthenticatedCompraExitoRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
     '/_authenticated/mi-cuenta/': {
       id: '/_authenticated/mi-cuenta/'
       path: '/mi-cuenta'
@@ -275,6 +308,13 @@ declare module '@tanstack/react-router' {
       fullPath: '/mi-cuenta/$slug'
       preLoaderRoute: typeof AuthenticatedMiCuentaSlugRouteImport
       parentRoute: typeof AuthenticatedRouteRoute
+    }
+    '/api/stripe/webhook': {
+      id: '/api/stripe/webhook'
+      path: '/api/stripe/webhook'
+      fullPath: '/api/stripe/webhook'
+      preLoaderRoute: typeof ApiStripeWebhookRouteImport
+      parentRoute: typeof rootRouteImport
     }
     '/_authenticated/admin/cursos/$id': {
       id: '/_authenticated/admin/cursos/$id'
@@ -305,12 +345,14 @@ const AuthenticatedAdminRouteWithChildren =
 
 interface AuthenticatedRouteRouteChildren {
   AuthenticatedAdminRoute: typeof AuthenticatedAdminRouteWithChildren
+  AuthenticatedCompraExitoRoute: typeof AuthenticatedCompraExitoRoute
   AuthenticatedMiCuentaSlugRoute: typeof AuthenticatedMiCuentaSlugRoute
   AuthenticatedMiCuentaIndexRoute: typeof AuthenticatedMiCuentaIndexRoute
 }
 
 const AuthenticatedRouteRouteChildren: AuthenticatedRouteRouteChildren = {
   AuthenticatedAdminRoute: AuthenticatedAdminRouteWithChildren,
+  AuthenticatedCompraExitoRoute: AuthenticatedCompraExitoRoute,
   AuthenticatedMiCuentaSlugRoute: AuthenticatedMiCuentaSlugRoute,
   AuthenticatedMiCuentaIndexRoute: AuthenticatedMiCuentaIndexRoute,
 }
@@ -325,6 +367,7 @@ const rootRouteChildren: RootRouteChildren = {
   ResetPasswordRoute: ResetPasswordRoute,
   CursosSlugRoute: CursosSlugRoute,
   DemoRoleRoute: DemoRoleRoute,
+  ApiStripeWebhookRoute: ApiStripeWebhookRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)

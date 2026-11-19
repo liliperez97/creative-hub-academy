@@ -72,30 +72,39 @@ export type Database = {
       };
       enrollments: {
         Row: {
+          amount_paid: number | null;
+          confirmation_email_sent_at: string | null;
           course_id: string;
           id: string;
           manual_grant: boolean;
           payment_status: string;
           purchased_at: string;
           revoked: boolean;
+          stripe_session_id: string | null;
           user_id: string;
         };
         Insert: {
+          amount_paid?: number | null;
+          confirmation_email_sent_at?: string | null;
           course_id: string;
           id?: string;
           manual_grant?: boolean;
           payment_status?: string;
           purchased_at?: string;
           revoked?: boolean;
+          stripe_session_id?: string | null;
           user_id: string;
         };
         Update: {
+          amount_paid?: number | null;
+          confirmation_email_sent_at?: string | null;
           course_id?: string;
           id?: string;
           manual_grant?: boolean;
           payment_status?: string;
           purchased_at?: string;
           revoked?: boolean;
+          stripe_session_id?: string | null;
           user_id?: string;
         };
         Relationships: [

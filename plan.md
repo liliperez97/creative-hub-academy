@@ -46,7 +46,7 @@ _Va primero: todo lo demás se apoya en esto._ Rama: `chore/entorno`.
 ### 1.4 Flujo de ramas
 
 - [x] Flujo: rama `feature/…` o `fix/…` → Pull Request → revisar la Preview de Vercel → merge a `main` → producción.
-- [ ] Proteger `main` en GitHub para que no se pueda subir nada sin Pull Request.
+- [x] Proteger `main`: **solo con la regla, sin bloqueo técnico.** En repositorios privados, el bloqueo de GitHub necesita GitHub Pro. La regla está escrita en el README y en `AGENTS.md`. Si más adelante se contrata Pro: Settings → Rules → Rulesets, exigiendo Pull Request y bloqueando force push y borrado.
 - [x] Documentarlo en el README.
 
 ---
@@ -57,34 +57,37 @@ Rama: `feature/stripe-checkout`.
 
 ### 2.1 Base de datos
 
-- [ ] Añadir a `enrollments`: `stripe_session_id` (único), `amount_paid` y `confirmation_email_sent_at`.
-- [ ] Añadir una restricción única de usuario + curso, para que una compra no se pueda registrar dos veces.
+- [x] Añadir a `enrollments`: `stripe_session_id` (único), `amount_paid` y `confirmation_email_sent_at`. Migración `20261118200335_stripe_checkout.sql`, aplicada en Supabase.
+- [x] Restricción única de usuario + curso: ya existía desde `academy_core`.
 
 ### 2.2 Iniciar la compra
 
-- [ ] Al pulsar "Comprar", una función del servidor crea la sesión de pago de Stripe Checkout y abre la página de pago.
-- [ ] El precio se lee de la base de datos, nunca de lo que envía el navegador.
-- [ ] La sesión lleva el usuario y el curso.
-- [ ] Si el alumno no ha iniciado sesión, va primero al login y después vuelve al curso.
-- [ ] Si ya tiene el curso, no se le cobra de nuevo: va directamente al curso.
+- [x] Al pulsar "Comprar", una función del servidor crea la sesión de pago de Stripe Checkout y abre la página de pago.
+- [x] El precio se lee de la base de datos, nunca de lo que envía el navegador.
+- [x] La sesión lleva el usuario y el curso.
+- [x] Si el alumno no ha iniciado sesión, va primero al login y después vuelve al curso.
+- [x] Si ya tiene el curso, no se le cobra de nuevo: va directamente al curso.
 
 ### 2.3 El momento delicado: del pago confirmado al acceso activado
 
-- [ ] **La fuente de verdad es el webhook de Stripe.** Es una ruta `/api/stripe/webhook` que comprueba la firma de Stripe y, con el evento `checkout.session.completed`, registra la compra.
-- [ ] **Una única función `fulfillOrder` que puede ejecutarse varias veces sin efectos duplicados.** Stripe reenvía los webhooks si algo falla. Gracias al identificador único de la sesión de pago, procesar el mismo pago dos veces no crea dos compras ni manda dos emails.
-- [ ] **Respaldo en la página de éxito.** Si el alumno vuelve de Stripe antes de que llegue el webhook, la página consulta el pago directamente a Stripe y llama a la misma `fulfillOrder`. Mientras tanto muestra "Activando tu acceso…" hasta que el curso está disponible. Así el acceso es inmediato aunque el webhook tarde o falle.
+- [x] **La fuente de verdad es el webhook de Stripe.** Es una ruta `/api/stripe/webhook` que comprueba la firma de Stripe y, con el evento `checkout.session.completed`, registra la compra.
+- [x] **Una única función `fulfillOrder` que puede ejecutarse varias veces sin efectos duplicados.** Stripe reenvía los webhooks si algo falla. Gracias al identificador único de la sesión de pago, procesar el mismo pago dos veces no crea dos compras ni manda dos emails.
+- [x] **Respaldo en la página de éxito.** Si el alumno vuelve de Stripe antes de que llegue el webhook, la página consulta el pago directamente a Stripe y llama a la misma `fulfillOrder`. Mientras tanto muestra "Activando tu acceso…" hasta que el curso está disponible. Así el acceso es inmediato aunque el webhook tarde o falle.
 
 ### 2.4 Pago fallido
 
-- [ ] Si la tarjeta es rechazada, Stripe Checkout muestra el error y deja reintentar.
-- [ ] Si el alumno cancela, vuelve al curso con un mensaje claro y el botón "Comprar" disponible otra vez.
-- [ ] Las sesiones de pago caducadas o fallidas no dan acceso.
+- [x] Si la tarjeta es rechazada, Stripe Checkout muestra el error y deja reintentar.
+- [x] Si el alumno cancela, vuelve al curso con un mensaje claro y el botón "Comprar" disponible otra vez.
+- [x] Las sesiones de pago caducadas o fallidas no dan acceso.
 
 ### 2.5 Pruebas
 
-- [ ] Tests de `fulfillOrder`: pago correcto, el mismo webhook repetido y firma no válida.
-- [ ] Prueba completa con las tarjetas de prueba de Stripe: `4242 4242 4242 4242` para un pago correcto y `4000 0000 0000 0002` para uno rechazado.
-- [ ] En local, recibir los webhooks con Stripe CLI. Ojo con el proxy de la empresa, que puede bloquear esas conexiones.
+- [x] Tests de `fulfillOrder`: pago correcto, el mismo webhook repetido y firma no válida (`src/test/payments.test.ts`).
+- [x] Pago correcto con `4242 4242 4242 4242` en la Preview: acceso inmediato desde la página de éxito y, con el webhook configurado, entrega con respuesta 200 y una sola compra en la base de datos.
+- [x] Webhook de la Preview: atraviesa la protección de Vercel con el código «Protection Bypass for Automation» en la URL. `STRIPE_WEBHOOK_SECRET` está solo en Preview.
+- [ ] Al pasar a producción: crear otro webhook en Stripe con la URL de producción (sin código de paso) y guardar su `whsec_…` como `STRIPE_WEBHOOK_SECRET` solo en Production.
+- [ ] Pago rechazado con `4000 0000 0000 0002`: Stripe muestra el error y deja reintentar.
+- [ ] En local, recibir los webhooks con Stripe CLI. Opcional: ya se ha probado en la Preview. Ojo con el proxy de la empresa, que puede bloquear esas conexiones.
 
 ---
 
@@ -150,7 +153,7 @@ Se pueden cambiar por otras que molestaran de verdad en Lovable.
 
 1. **Cuentas: las crea Liliana.** Las claves se configuran como variables de entorno, nunca se pegan en el chat.
    - [x] Vercel, conectada a GitHub.
-   - [ ] Stripe, en modo test.
+   - [x] Stripe, en modo test.
    - [ ] Resend.
 2. **Emails sin dominio propio, de momento.** Se envían desde la dirección de pruebas de Resend (`onboarding@resend.dev`), que solo puede enviar al email de la cuenta de Resend. Todas las pruebas se hacen con ese email. Cuando haya dominio, basta con verificarlo en Resend y cambiar el remitente en una variable de entorno.
 3. **Se deja de usar Lovable.** A partir de ahora todo el desarrollo pasa por ramas y Pull Requests.
