@@ -125,7 +125,7 @@ Rama: `feature/emails`. La confirmación de compra depende de la Parte 2.
 ### 3.5 Pruebas
 
 - [x] Migración aplicada en Supabase.
-- [ ] En la Preview: ver las plantillas y enviarse una prueba de cada una.
+- [x] En la Preview: el email de prueba llega a Gmail. La clave de Resend tenía comillas en `.env` y en Vercel; ya está corregida.
 - [ ] Bienvenida con una cuenta de alumno nueva, y confirmación con una compra de prueba.
 
 ---
