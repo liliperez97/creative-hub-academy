@@ -85,7 +85,7 @@ Rama: `feature/stripe-checkout`.
 - [x] Tests de `fulfillOrder`: pago correcto, el mismo webhook repetido y firma no válida (`src/test/payments.test.ts`).
 - [x] Pago correcto con `4242 4242 4242 4242` en la Preview: acceso inmediato desde la página de éxito y, con el webhook configurado, entrega con respuesta 200 y una sola compra en la base de datos.
 - [x] Webhook de la Preview: atraviesa la protección de Vercel con el código «Protection Bypass for Automation» en la URL. `STRIPE_WEBHOOK_SECRET` está solo en Preview.
-- [ ] Al pasar a producción: crear otro webhook en Stripe con la URL de producción (sin código de paso) y guardar su `whsec_…` como `STRIPE_WEBHOOK_SECRET` solo en Production.
+- [x] Al pasar a producción: crear otro webhook en Stripe con la URL de producción (sin código de paso) y guardar su `whsec_…` como `STRIPE_WEBHOOK_SECRET` solo en Production.
 - [ ] Pago rechazado con `4000 0000 0000 0002`: Stripe muestra el error y deja reintentar.
 - [ ] En local, recibir los webhooks con Stripe CLI. Opcional: ya se ha probado en la Preview. Ojo con el proxy de la empresa, que puede bloquear esas conexiones.
 
@@ -97,28 +97,36 @@ Rama: `feature/emails`. La confirmación de compra depende de la Parte 2.
 
 ### 3.1 Base común
 
-- [ ] Un módulo de emails con la identidad de Academia Creativa: tipografías, colores, tono y firma de Laura.
-- [ ] Plantillas escritas con React Email, para poder verlas y probarlas antes de enviarlas.
+- [x] Un módulo de emails con la identidad de Academia Creativa: colores, tipografías, logo, tono y firma de Laura (`src/lib/emails/`).
+- [x] Plantillas escritas en React y convertidas a HTML con `react-dom/server`, sin añadir React Email: no hacía falta otra dependencia. Se ven y se prueban en **Administración → Emails**, con el botón «Enviarme una prueba».
+- [x] Envío con la API de Resend. Cada envío se marca en la base de datos antes de salir, y la marca se quita si Resend falla (`sendOnce`). Así nunca sale dos veces y se puede reintentar.
+- [x] Migración `20261203172845_emails.sql`.
 
 ### 3.2 Bienvenida
 
-- [ ] Se envía cuando se crea el perfil del alumno, usando un webhook de base de datos de Supabase o un trigger.
-- [ ] Guardar la fecha en `profiles.welcome_email_sent_at` para que nunca se envíe dos veces.
-- [ ] Incluye el nombre del alumno y un mensaje con la identidad de la academia, no una plantilla genérica.
+- [x] Se envía cuando el alumno entra por primera vez con la cuenta ya confirmada, no al crear el perfil. Un webhook de base de datos solo podría apuntar a una URL, y con una única base de datos para todos los entornos eso no encaja. Además, saldría antes de que el alumno confirme su email.
+- [x] Se guarda la fecha en `profiles.welcome_email_sent_at` para que nunca se envíe dos veces. Las cuentas que ya existían se marcan como enviadas en la migración.
+- [x] Incluye el nombre del alumno y el tono de la academia, con la firma de Laura.
 
 ### 3.3 Confirmación de compra
 
-- [ ] La envía `fulfillOrder` justo después de registrar la compra.
-- [ ] Asunto con el nombre del curso: «Ya tienes acceso a _{nombre del curso}_».
-- [ ] Incluye un enlace directo al curso.
-- [ ] Gracias a `confirmation_email_sent_at`, solo se envía una vez.
+- [x] La envían el webhook de Stripe y la página de éxito, después de `fulfillOrder`. Si el email falla, la compra ya está registrada y el webhook responde 200.
+- [x] Asunto con el nombre del curso: «Ya tienes acceso a _{nombre del curso}_».
+- [x] Incluye un enlace directo al curso.
+- [x] Gracias a `confirmation_email_sent_at`, solo se envía una vez. Las compras anteriores se marcan como enviadas en la migración.
 
 ### 3.4 Recordatorio de actividad
 
-- [ ] Añadir `enrollments.last_accessed_at`, que se actualiza cada vez que el alumno abre el curso.
-- [ ] Crear la función `inactive_enrollments(dias)`. Criterio: compras con acceso cuya última actividad tiene más de 14 días. La última actividad es la fecha más reciente entre el último acceso, la última lección completada y la fecha de compra.
-- [ ] Separar la lógica de detección en una función pura, con tests de los casos límite: 13 días, 15 días, nunca ha entrado, acceso revocado y curso completado.
-- [ ] Botón en Administración para ver la lista y enviar los recordatorios a mano. El envío automático con Vercel Cron queda como siguiente paso.
+- [x] Añadir `enrollments.last_accessed_at`. Se actualiza cada vez que el alumno abre el curso, con la función `touch_course`, porque el alumno no puede escribir en `enrollments`.
+- [x] Criterio: compras con acceso cuya última actividad tiene más de 14 días. La última actividad es la fecha más reciente entre el último acceso, la última lección completada y la fecha de compra.
+- [x] La detección es una función pura en TypeScript (`findInactiveEnrollments`), en lugar de la función SQL prevista, para poder probarla. Tests de los casos límite: 13, 14 y 15 días, nunca ha entrado, acceso revocado, curso completado, acceso manual y recordatorio ya enviado (`src/test/emails.test.ts`).
+- [x] **Administración → Emails**: lista de alumnos inactivos, envío a mano (uno a uno o a todos los pendientes) y fecha del último recordatorio (`enrollments.reminder_sent_at`). El envío automático con Vercel Cron queda como siguiente paso.
+
+### 3.5 Pruebas
+
+- [x] Migración aplicada en Supabase.
+- [x] En la Preview: el email de prueba llega a Gmail. La clave de Resend tenía comillas en `.env` y en Vercel; ya está corregida.
+- [ ] Bienvenida con una cuenta de alumno nueva, y confirmación con una compra de prueba.
 
 ---
 
@@ -154,10 +162,10 @@ Se pueden cambiar por otras que molestaran de verdad en Lovable.
 1. **Cuentas: las crea Liliana.** Las claves se configuran como variables de entorno, nunca se pegan en el chat.
    - [x] Vercel, conectada a GitHub.
    - [x] Stripe, en modo test.
-   - [ ] Resend.
+   - [x] Resend.
 2. **Emails sin dominio propio, de momento.** Se envían desde la dirección de pruebas de Resend (`onboarding@resend.dev`), que solo puede enviar al email de la cuenta de Resend. Todas las pruebas se hacen con ese email. Cuando haya dominio, basta con verificarlo en Resend y cambiar el remitente en una variable de entorno.
 3. **Se deja de usar Lovable.** A partir de ahora todo el desarrollo pasa por ramas y Pull Requests.
-   - [ ] Desconectar la integración de Lovable con GitHub, para que no pueda volver a subir cambios a `main`.
+   - [x] Desconectar la integración de Lovable con GitHub, para que no pueda volver a subir cambios a `main`.
    - [x] Quitar del repositorio las notas de sincronización con Lovable (`AGENTS.md`, README).
 4. **Una única base de datos para todos los entornos, para simplificar.** Local, Preview de Vercel y producción usan el proyecto de Supabase actual.
    - Consecuencia: las cuentas, compras y emails de prueba quedan en los datos reales. Se prueba con cuentas de prueba propias, sin tocar alumnos reales.

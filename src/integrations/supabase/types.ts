@@ -76,9 +76,11 @@ export type Database = {
           confirmation_email_sent_at: string | null;
           course_id: string;
           id: string;
+          last_accessed_at: string | null;
           manual_grant: boolean;
           payment_status: string;
           purchased_at: string;
+          reminder_sent_at: string | null;
           revoked: boolean;
           stripe_session_id: string | null;
           user_id: string;
@@ -88,9 +90,11 @@ export type Database = {
           confirmation_email_sent_at?: string | null;
           course_id: string;
           id?: string;
+          last_accessed_at?: string | null;
           manual_grant?: boolean;
           payment_status?: string;
           purchased_at?: string;
+          reminder_sent_at?: string | null;
           revoked?: boolean;
           stripe_session_id?: string | null;
           user_id: string;
@@ -100,9 +104,11 @@ export type Database = {
           confirmation_email_sent_at?: string | null;
           course_id?: string;
           id?: string;
+          last_accessed_at?: string | null;
           manual_grant?: boolean;
           payment_status?: string;
           purchased_at?: string;
+          reminder_sent_at?: string | null;
           revoked?: boolean;
           stripe_session_id?: string | null;
           user_id?: string;
@@ -297,6 +303,7 @@ export type Database = {
           full_name: string;
           id: string;
           name: string;
+          welcome_email_sent_at: string | null;
         };
         Insert: {
           bio?: string;
@@ -305,6 +312,7 @@ export type Database = {
           full_name?: string;
           id: string;
           name?: string;
+          welcome_email_sent_at?: string | null;
         };
         Update: {
           bio?: string;
@@ -313,6 +321,7 @@ export type Database = {
           full_name?: string;
           id?: string;
           name?: string;
+          welcome_email_sent_at?: string | null;
         };
         Relationships: [];
       };
@@ -447,6 +456,7 @@ export type Database = {
         };
         Returns: boolean;
       };
+      touch_course: { Args: { p_course_id: string }; Returns: undefined };
       set_user_role: {
         Args: { _email: string; _role: Database["public"]["Enums"]["app_role"] };
         Returns: string;

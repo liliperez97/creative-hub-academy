@@ -32,7 +32,15 @@ Hay tres tipos de usuario:
 
 El acceso a un curso se concede cuando la compra está pagada o cuando administración da acceso manualmente. Esas reglas viven en la base de datos (políticas de seguridad de Supabase), no solo en la interfaz.
 
-> **En desarrollo:** pagos con Stripe y emails con Resend. Ver [plan.md](plan.md).
+**Pagos.** El alumno compra con Stripe Checkout (de momento en modo test) y tiene acceso al momento. El webhook de Stripe registra la compra; si tarda, la página de éxito la activa igualmente. Una compra nunca se registra dos veces.
+
+**Emails.** Con Resend se envían tres emails:
+
+- **Bienvenida**: al entrar por primera vez con la cuenta confirmada.
+- **Confirmación de compra**: el asunto lleva el nombre del curso y el email enlaza al curso.
+- **Recordatorio de actividad**: para quien lleva más de 14 días sin entrar al curso ni completar lecciones. Se envía a mano desde **Administración → Emails**, donde también se ven las plantillas.
+
+Cada email se envía una sola vez: la base de datos guarda la fecha de envío.
 
 ## Tecnologías
 
@@ -43,6 +51,8 @@ El acceso a un curso se concede cuando la compra está pagada o cuando administr
 | Build                           | [Vite 8](https://vite.dev) y [Nitro](https://nitro.build) (empaqueta el servidor para Vercel)                                                        |
 | Base de datos, login y archivos | [Supabase](https://supabase.com) (Postgres, Auth y Storage)                                                                                          |
 | Validación                      | [Zod 4](https://zod.dev)                                                                                                                             |
+| Pagos                           | [Stripe Checkout](https://stripe.com/docs/payments/checkout)                                                                                         |
+| Emails                          | [Resend](https://resend.com), con plantillas escritas en React                                                                                       |
 | Tests                           | [Vitest](https://vitest.dev) y Testing Library                                                                                                       |
 | Hosting                         | [Vercel](https://vercel.com)                                                                                                                         |
 
@@ -176,6 +186,13 @@ Los tres entornos usan **el mismo proyecto de Supabase**, para simplificar. Lo q
 Vercel despliega solo: al subir una rama crea una Preview, y al hacer merge a `main` actualiza producción. La configuración del build está en [`vercel.json`](vercel.json).
 
 Las variables de entorno se configuran en Vercel → **Settings → Environment Variables**, marcando _Production_ y _Preview_. Las de Supabase tienen el mismo valor en los dos. Las secretas (como `SUPABASE_SERVICE_ROLE_KEY`) se marcan como _Sensitive_ y solo se usan en el servidor.
+
+Dos variables cambian según el entorno:
+
+- **`STRIPE_WEBHOOK_SECRET`**: cada entorno tiene su propio webhook en Stripe (Developers → Webhooks), con su propio secreto.
+  - **Producción**: `https://creative-hub-academy.vercel.app/api/stripe/webhook`.
+  - **Previews**: llevan `?x-vercel-protection-bypass=<código>` al final de la URL, porque Vercel protege las Previews con login. El código está en Vercel → Settings → Deployment Protection → Protection Bypass for Automation.
+- **`RESEND_API_KEY`**: la misma en Production y Preview. Sin dominio propio, Resend solo entrega al email de la cuenta de Resend. Para escribir a los alumnos hay que verificar un dominio en Resend y poner el remitente en `EMAIL_FROM`.
 
 ## Flujo de trabajo con ramas
 

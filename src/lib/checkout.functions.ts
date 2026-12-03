@@ -3,11 +3,16 @@ import { getRequest } from "@tanstack/react-start/server";
 import { z } from "zod";
 import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
 import { canAccess, fulfillOrder, toCents } from "./payments";
+import { siteOrigin } from "./emails/site-url";
 
 // Los módulos de servidor (Stripe y la clave secreta de Supabase) se cargan dentro de cada
 // handler: este archivo también se incluye en el código del navegador.
 const serverModules = () =>
-  Promise.all([import("./payments.server"), import("@/integrations/supabase/client.server")]);
+  Promise.all([
+    import("./payments.server"),
+    import("@/integrations/supabase/client.server"),
+    import("./emails/flows.server"),
+  ]);
 
 /** Crea la sesión de pago de Stripe Checkout para un curso y devuelve su URL. */
 export const startCheckout = createServerFn({ method: "POST" })
@@ -76,7 +81,11 @@ export const confirmCheckout = createServerFn({ method: "POST" })
     z.object({ sessionId: z.string().startsWith("cs_").max(255) }).parse(input),
   )
   .handler(async ({ data, context }) => {
-    const [{ getStripe, supabaseEnrollmentStore }, { supabaseAdmin }] = await serverModules();
+    const [
+      { getStripe, supabaseEnrollmentStore },
+      { supabaseAdmin },
+      { sendPurchaseConfirmation },
+    ] = await serverModules();
     let session;
     try {
       session = await getStripe().checkout.sessions.retrieve(data.sessionId);
@@ -94,7 +103,16 @@ export const confirmCheckout = createServerFn({ method: "POST" })
     const info = { slug: course?.slug ?? null, title: course?.title ?? null };
 
     if (session.payment_status === "paid") {
-      await fulfillOrder(session, supabaseEnrollmentStore(supabaseAdmin));
+      const result = await fulfillOrder(session, supabaseEnrollmentStore(supabaseAdmin));
+      // Si el webhook aún no ha llegado, el email de confirmación sale desde aquí (una sola vez).
+      if (result.status === "fulfilled" || result.status === "already_fulfilled")
+        await sendPurchaseConfirmation(
+          supabaseAdmin,
+          result.enrollmentId,
+          siteOrigin(getRequest()),
+        ).catch((error: unknown) =>
+          console.error("[email] Falló la confirmación de compra", error),
+        );
       return { state: "active" as CheckoutState, ...info };
     }
     // "complete" sin pagar: el banco aún está confirmando. "open" o "expired": no se pagó.

@@ -1,5 +1,5 @@
 import { createFileRoute, Link, Outlet, redirect } from "@tanstack/react-router";
-import { BookOpen, Users, BarChart3 } from "lucide-react";
+import { BookOpen, Users, BarChart3, Mail } from "lucide-react";
 import { authOptions, mayEnterAdmin } from "@/lib/auth-state";
 import { SiteHeader, Gate } from "@/components/site";
 
@@ -27,6 +27,7 @@ const NAV = [
   { to: "/admin", label: "Cursos", icon: BookOpen, exact: true },
   { to: "/admin/alumnos", label: "Alumnado", icon: Users, exact: false },
   { to: "/admin/ventas", label: "Métricas / Ventas", icon: BarChart3, exact: false },
+  { to: "/admin/emails", label: "Emails", icon: Mail, exact: false },
 ] as const;
 
 function AdminLayout() {
