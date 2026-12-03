@@ -1,6 +1,6 @@
 import { createFileRoute, Link, notFound } from "@tanstack/react-router";
 import { listOwnedCatalog } from "@/lib/catalog.functions";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import {
   ArrowLeft,
@@ -49,6 +49,10 @@ function Player() {
     all.find((l) => !done.includes(l.id))?.id ?? all[0]?.id ?? "",
   );
   const [busy, setBusy] = useState(false);
+  // Último acceso al curso, para detectar a quien lleva más de 14 días sin entrar.
+  useEffect(() => {
+    void supabase.rpc("touch_course", { p_course_id: course.id });
+  }, [course.id]);
   const { data: assets = [] } = useQuery({
     queryKey: ["assets", course.id],
     queryFn: async () => {

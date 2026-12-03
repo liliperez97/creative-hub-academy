@@ -19,7 +19,13 @@ const json = (status: number, body: unknown) =>
  */
 export async function handleStripeWebhook(
   request: Request,
-  deps: { stripe: Stripe; secret: string | undefined; store: EnrollmentStore },
+  deps: {
+    stripe: Stripe;
+    secret: string | undefined;
+    store: EnrollmentStore;
+    /** Después de registrar el pago (p. ej. el email de confirmación). Si falla, no se reintenta el webhook. */
+    onPaid?: (enrollmentId: string) => Promise<unknown>;
+  },
 ): Promise<Response> {
   const signature = request.headers.get("stripe-signature");
   if (!deps.secret) {
@@ -44,6 +50,13 @@ export async function handleStripeWebhook(
   try {
     const result = await fulfillOrder(event.data.object as CheckoutSessionLike, deps.store);
     if (result.status === "invalid") console.error(`[stripe] ${event.id}: ${result.reason}`);
+    if ((result.status === "fulfilled" || result.status === "already_fulfilled") && deps.onPaid)
+      // El acceso ya está activado: un fallo aquí se registra, pero no hace fallar el webhook.
+      await deps
+        .onPaid(result.enrollmentId)
+        .catch((error: unknown) =>
+          console.error(`[stripe] ${event.id}: falló la tarea posterior al pago`, error),
+        );
     return json(200, { received: true, status: result.status });
   } catch (error) {
     console.error(`[stripe] No se pudo registrar el pago del evento ${event.id}`, error);

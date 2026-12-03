@@ -6,16 +6,26 @@ export const Route = createFileRoute("/api/stripe/webhook")({
   server: {
     handlers: {
       POST: async ({ request }) => {
-        const [{ supabaseAdmin }, { getStripe, supabaseEnrollmentStore }, { handleStripeWebhook }] =
-          await Promise.all([
-            import("@/integrations/supabase/client.server"),
-            import("@/lib/payments.server"),
-            import("@/lib/stripe-webhook"),
-          ]);
+        const [
+          { supabaseAdmin },
+          { getStripe, supabaseEnrollmentStore },
+          { handleStripeWebhook },
+          { sendPurchaseConfirmation },
+          { siteOrigin },
+        ] = await Promise.all([
+          import("@/integrations/supabase/client.server"),
+          import("@/lib/payments.server"),
+          import("@/lib/stripe-webhook"),
+          import("@/lib/emails/flows.server"),
+          import("@/lib/emails/site-url"),
+        ]);
         return handleStripeWebhook(request, {
           stripe: getStripe(),
           secret: process.env["STRIPE_WEBHOOK_SECRET"],
           store: supabaseEnrollmentStore(supabaseAdmin),
+          // Email de confirmación: solo se envía una vez aunque Stripe repita el evento.
+          onPaid: (enrollmentId) =>
+            sendPurchaseConfirmation(supabaseAdmin, enrollmentId, siteOrigin(request)),
         });
       },
     },

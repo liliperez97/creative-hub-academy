@@ -3,6 +3,7 @@ import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { useHydrated, useRouter } from "@tanstack/react-router";
 import { supabase } from "@/integrations/supabase/client";
 import { authOptions, loadAuthAccount } from "./auth-state";
+import { sendWelcomeEmail } from "./emails.functions";
 
 type AuthContextValue = {
   account: Awaited<ReturnType<typeof loadAuthAccount>> | undefined;
@@ -37,6 +38,15 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     });
     return () => subscription.unsubscribe();
   }, [queryClient, router]);
+  // Bienvenida: al entrar por primera vez con la cuenta confirmada. El servidor garantiza
+  // que solo se envía una vez, aunque se abra la web en varias pestañas.
+  const pendingWelcome =
+    auth.data?.role === "alumno" && !auth.data.profile.welcome_email_sent_at
+      ? auth.data.user.id
+      : null;
+  useEffect(() => {
+    if (pendingWelcome) void sendWelcomeEmail().catch(() => undefined);
+  }, [pendingWelcome]);
   const recovery = useQuery({
     queryKey: ["password-recovery"],
     queryFn: () => false,

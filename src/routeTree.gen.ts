@@ -18,6 +18,7 @@ import { Route as CursosSlugRouteImport } from './routes/cursos.$slug'
 import { Route as DemoRoleRouteImport } from './routes/demo.$role'
 import { Route as AuthenticatedAdminIndexRouteImport } from './routes/_authenticated/admin.index'
 import { Route as AuthenticatedAdminAlumnosRouteImport } from './routes/_authenticated/admin.alumnos'
+import { Route as AuthenticatedAdminEmailsRouteImport } from './routes/_authenticated/admin.emails'
 import { Route as AuthenticatedAdminVentasRouteImport } from './routes/_authenticated/admin.ventas'
 import { Route as AuthenticatedCompraExitoRouteImport } from './routes/_authenticated/compra.exito'
 import { Route as AuthenticatedMiCuentaIndexRouteImport } from './routes/_authenticated/mi-cuenta.index'
@@ -70,6 +71,12 @@ const AuthenticatedAdminAlumnosRoute =
     path: '/alumnos',
     getParentRoute: () => AuthenticatedAdminRoute,
   } as any)
+const AuthenticatedAdminEmailsRoute =
+  AuthenticatedAdminEmailsRouteImport.update({
+    id: '/emails',
+    path: '/emails',
+    getParentRoute: () => AuthenticatedAdminRoute,
+  } as any)
 const AuthenticatedAdminVentasRoute =
   AuthenticatedAdminVentasRouteImport.update({
     id: '/ventas',
@@ -114,6 +121,7 @@ export interface FileRoutesByFullPath {
   '/cursos/$slug': typeof CursosSlugRoute
   '/demo/$role': typeof DemoRoleRoute
   '/admin/alumnos': typeof AuthenticatedAdminAlumnosRoute
+  '/admin/emails': typeof AuthenticatedAdminEmailsRoute
   '/admin/ventas': typeof AuthenticatedAdminVentasRoute
   '/compra/exito': typeof AuthenticatedCompraExitoRoute
   '/mi-cuenta/$slug': typeof AuthenticatedMiCuentaSlugRoute
@@ -129,6 +137,7 @@ export interface FileRoutesByTo {
   '/cursos/$slug': typeof CursosSlugRoute
   '/demo/$role': typeof DemoRoleRoute
   '/admin/alumnos': typeof AuthenticatedAdminAlumnosRoute
+  '/admin/emails': typeof AuthenticatedAdminEmailsRoute
   '/admin/ventas': typeof AuthenticatedAdminVentasRoute
   '/compra/exito': typeof AuthenticatedCompraExitoRoute
   '/mi-cuenta/$slug': typeof AuthenticatedMiCuentaSlugRoute
@@ -147,6 +156,7 @@ export interface FileRoutesById {
   '/cursos/$slug': typeof CursosSlugRoute
   '/demo/$role': typeof DemoRoleRoute
   '/_authenticated/admin/alumnos': typeof AuthenticatedAdminAlumnosRoute
+  '/_authenticated/admin/emails': typeof AuthenticatedAdminEmailsRoute
   '/_authenticated/admin/ventas': typeof AuthenticatedAdminVentasRoute
   '/_authenticated/compra/exito': typeof AuthenticatedCompraExitoRoute
   '/_authenticated/mi-cuenta/$slug': typeof AuthenticatedMiCuentaSlugRoute
@@ -165,6 +175,7 @@ export interface FileRouteTypes {
     | '/cursos/$slug'
     | '/demo/$role'
     | '/admin/alumnos'
+    | '/admin/emails'
     | '/admin/ventas'
     | '/compra/exito'
     | '/mi-cuenta/$slug'
@@ -180,6 +191,7 @@ export interface FileRouteTypes {
     | '/cursos/$slug'
     | '/demo/$role'
     | '/admin/alumnos'
+    | '/admin/emails'
     | '/admin/ventas'
     | '/compra/exito'
     | '/mi-cuenta/$slug'
@@ -197,6 +209,7 @@ export interface FileRouteTypes {
     | '/cursos/$slug'
     | '/demo/$role'
     | '/_authenticated/admin/alumnos'
+    | '/_authenticated/admin/emails'
     | '/_authenticated/admin/ventas'
     | '/_authenticated/compra/exito'
     | '/_authenticated/mi-cuenta/$slug'
@@ -281,6 +294,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthenticatedAdminAlumnosRouteImport
       parentRoute: typeof AuthenticatedAdminRoute
     }
+    '/_authenticated/admin/emails': {
+      id: '/_authenticated/admin/emails'
+      path: '/emails'
+      fullPath: '/admin/emails'
+      preLoaderRoute: typeof AuthenticatedAdminEmailsRouteImport
+      parentRoute: typeof AuthenticatedAdminRoute
+    }
     '/_authenticated/admin/ventas': {
       id: '/_authenticated/admin/ventas'
       path: '/ventas'
@@ -328,6 +348,7 @@ declare module '@tanstack/react-router' {
 
 interface AuthenticatedAdminRouteChildren {
   AuthenticatedAdminAlumnosRoute: typeof AuthenticatedAdminAlumnosRoute
+  AuthenticatedAdminEmailsRoute: typeof AuthenticatedAdminEmailsRoute
   AuthenticatedAdminVentasRoute: typeof AuthenticatedAdminVentasRoute
   AuthenticatedAdminIndexRoute: typeof AuthenticatedAdminIndexRoute
   AuthenticatedAdminCursosIdRoute: typeof AuthenticatedAdminCursosIdRoute
@@ -335,6 +356,7 @@ interface AuthenticatedAdminRouteChildren {
 
 const AuthenticatedAdminRouteChildren: AuthenticatedAdminRouteChildren = {
   AuthenticatedAdminAlumnosRoute: AuthenticatedAdminAlumnosRoute,
+  AuthenticatedAdminEmailsRoute: AuthenticatedAdminEmailsRoute,
   AuthenticatedAdminVentasRoute: AuthenticatedAdminVentasRoute,
   AuthenticatedAdminIndexRoute: AuthenticatedAdminIndexRoute,
   AuthenticatedAdminCursosIdRoute: AuthenticatedAdminCursosIdRoute,
