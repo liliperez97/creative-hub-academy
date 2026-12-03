@@ -100,7 +100,7 @@ Rama: `feature/emails`. La confirmación de compra depende de la Parte 2.
 - [x] Un módulo de emails con la identidad de Academia Creativa: colores, tipografías, logo, tono y firma de Laura (`src/lib/emails/`).
 - [x] Plantillas escritas en React y convertidas a HTML con `react-dom/server`, sin añadir React Email: no hacía falta otra dependencia. Se ven y se prueban en **Administración → Emails**, con el botón «Enviarme una prueba».
 - [x] Envío con la API de Resend. Cada envío se marca en la base de datos antes de salir, y la marca se quita si Resend falla (`sendOnce`). Así nunca sale dos veces y se puede reintentar.
-- [x] Migración `20261203120000_emails.sql`.
+- [x] Migración `20261203172845_emails.sql`.
 
 ### 3.2 Bienvenida
 
@@ -124,7 +124,7 @@ Rama: `feature/emails`. La confirmación de compra depende de la Parte 2.
 
 ### 3.5 Pruebas
 
-- [ ] Aplicar la migración en Supabase.
+- [x] Migración aplicada en Supabase.
 - [ ] En la Preview: ver las plantillas y enviarse una prueba de cada una.
 - [ ] Bienvenida con una cuenta de alumno nueva, y confirmación con una compra de prueba.
 
