@@ -5,6 +5,7 @@ import { Loader2, Send } from "lucide-react";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { meta } from "@/lib/academy";
+import { useAuth } from "@/lib/auth";
 import { INACTIVITY_DAYS } from "@/lib/emails/inactivity";
 import {
   getInactiveStudents,
@@ -169,9 +170,12 @@ type Kind = (typeof KINDS)[number]["id"];
 
 function Templates() {
   const [kind, setKind] = useState<Kind>("welcome");
+  const auth = useAuth();
+  const [to, setTo] = useState<string | null>(null);
+  const recipient = to ?? auth.account?.user.email ?? "";
   const preview = useQuery({ queryKey: ["email-previews"], queryFn: () => previewEmails() });
   const test = useMutation({
-    mutationFn: () => sendTestEmail({ data: { kind } }),
+    mutationFn: () => sendTestEmail({ data: { kind, to: recipient } }),
     onSuccess: ({ to }) => toast.success(`Prueba enviada a ${to}.`),
     onError: (error) => toast.error(error.message),
   });
@@ -183,7 +187,7 @@ function Templates() {
       <h2 className="text-3xl">Plantillas</h2>
       <p className="mt-2 max-w-2xl text-sm text-muted-foreground">
         Así ven los alumnos cada email, con datos de ejemplo. Sin dominio propio, Resend solo
-        entrega al email de la cuenta de Resend: las pruebas llegan a tu correo.
+        entrega al email con el que se creó la cuenta de Resend: envía las pruebas a ese email.
       </p>
       <div className="mt-5 flex flex-wrap gap-2">
         {KINDS.map((k) => (
@@ -205,15 +209,30 @@ function Templates() {
           </p>
           <p className="text-muted-foreground">Cuándo se envía: {info.when}</p>
         </div>
-        <Button
-          size="sm"
-          variant="outline"
-          disabled={test.isPending || !email}
-          onClick={() => test.mutate()}
+        <form
+          className="flex flex-wrap items-center gap-2"
+          onSubmit={(event) => {
+            event.preventDefault();
+            test.mutate();
+          }}
         >
-          {test.isPending ? <Loader2 className="animate-spin" /> : <Send />}
-          Enviarme una prueba
-        </Button>
+          <label className="sr-only" htmlFor="test-recipient">
+            Enviar la prueba a
+          </label>
+          <input
+            id="test-recipient"
+            type="email"
+            required
+            value={recipient}
+            onChange={(event) => setTo(event.target.value)}
+            placeholder="tu email de Resend"
+            className="field h-9 w-64 bg-background"
+          />
+          <Button size="sm" variant="outline" disabled={test.isPending || !email}>
+            {test.isPending ? <Loader2 className="animate-spin" /> : <Send />}
+            Enviar prueba
+          </Button>
+        </form>
       </div>
       {preview.isError ? (
         <p role="alert" className="mt-4 text-destructive">

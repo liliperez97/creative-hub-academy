@@ -88,17 +88,23 @@ export const previewEmails = createServerFn({ method: "GET" })
     return samples(templates, siteOrigin(getRequest()));
   });
 
-/** Envía una plantilla de ejemplo al email de la cuenta de administración que lo pide. */
+/** Envía una plantilla de ejemplo al email indicado (por defecto, el de la cuenta que lo pide). */
 export const sendTestEmail = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
   .validator((input: unknown) =>
-    z.object({ kind: z.enum(["welcome", "purchase", "reminder"]) }).parse(input),
+    z
+      .object({
+        kind: z.enum(["welcome", "purchase", "reminder"]),
+        to: z.string().trim().email().max(254).optional(),
+      })
+      .parse(input),
   )
   .handler(async ({ data, context }) => {
     await requireAdmin(context);
     const [, , { sendEmail }, templates] = await serverModules();
-    const email = typeof context.claims.email === "string" ? context.claims.email : null;
-    if (!email) throw new Error("Tu cuenta no tiene email.");
+    const email =
+      data.to || (typeof context.claims.email === "string" ? context.claims.email : null);
+    if (!email) throw new Error("Escribe a qué email enviar la prueba.");
     try {
       await sendEmail(email, samples(templates, siteOrigin(getRequest()))[data.kind]);
     } catch (error) {
