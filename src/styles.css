@@ -826,3 +826,344 @@ h1.hero-mega {
 .course-body .course-portrait-description {
   min-height: 3em;
 }
+
+/* ── Animaciones de la portada ───────────────────────────────────────── */
+.line-mask {
+  display: block;
+  overflow: hidden;
+  /* Deja sitio a los rasgos de la tipografía que bajan de la línea (g, p, y). */
+  padding-bottom: 0.08em;
+  margin-bottom: -0.08em;
+}
+.line-inner {
+  display: block;
+  will-change: transform;
+}
+.scroll-marquee {
+  overflow: hidden;
+  padding-block: 18px;
+  border-block: 1px solid var(--border);
+}
+.scroll-marquee-row {
+  display: flex;
+  gap: 0.5em;
+  width: max-content;
+  font-family: var(--font-display);
+  font-size: clamp(56px, 10vw, 148px);
+  line-height: 1;
+  white-space: nowrap;
+}
+.scroll-marquee-row span:nth-child(even) {
+  color: transparent;
+  -webkit-text-stroke: 1px var(--foreground);
+}
+
+/* ── Catálogo en paneles ─────────────────────────────────────────────── */
+.panels {
+  --panel-h: clamp(420px, 68vh, 600px);
+  --panel-w: 232px;
+  --panel-open: 400px;
+}
+.panels-track {
+  display: flex;
+  gap: 12px;
+  overflow-x: auto;
+  scroll-snap-type: x mandatory;
+  scroll-padding-inline: max(16px, calc((100vw - 1280px) / 2 + 32px));
+  padding: 8px max(16px, calc((100vw - 1280px) / 2 + 32px)) 20px;
+  scrollbar-width: none;
+  cursor: grab;
+  user-select: none;
+}
+.panels-track::-webkit-scrollbar {
+  display: none;
+}
+.panels-track.is-dragging {
+  cursor: grabbing;
+  scroll-snap-type: none;
+}
+.course-panel {
+  position: relative;
+  flex: 0 0 var(--panel-w);
+  height: var(--panel-h);
+  scroll-snap-align: start;
+  text-align: left;
+  color: var(--course-ink, var(--foreground));
+  transition: flex-basis 0.6s cubic-bezier(0.22, 1, 0.36, 1);
+  outline: none;
+}
+.course-panel-media {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  background: var(--secondary);
+}
+.course-panel-media img,
+.course-sheet-media img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  pointer-events: none;
+}
+.course-panel-media img {
+  transform: scale(1.04);
+  transition: transform 0.9s cubic-bezier(0.22, 1, 0.36, 1);
+}
+.course-panel-index {
+  position: absolute;
+  top: 16px;
+  left: 18px;
+  font-family: var(--font-mono);
+  font-size: 11px;
+}
+.course-panel-body {
+  position: absolute;
+  inset: auto 10px 10px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: 14px 16px;
+  border-radius: 12px;
+  background: color-mix(in oklab, var(--background) 82%, transparent);
+  backdrop-filter: blur(14px);
+}
+.course-panel-title {
+  font-family: var(--font-display);
+  font-size: 22px;
+  line-height: 1.1;
+}
+.course-panel-more {
+  display: grid;
+  grid-template-rows: 0fr;
+  opacity: 0;
+  transition:
+    grid-template-rows 0.5s cubic-bezier(0.22, 1, 0.36, 1),
+    opacity 0.4s;
+}
+.course-panel-more > span:first-child {
+  overflow: hidden;
+}
+.course-panel-tagline {
+  font-size: 13px;
+  line-height: 1.4;
+  color: var(--muted-foreground);
+}
+.course-panel-cta {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  margin-top: 8px;
+  font-size: 13px;
+  font-weight: 600;
+}
+.course-panel-cta svg {
+  width: 14px;
+  height: 14px;
+}
+@media (hover: hover) and (pointer: fine) {
+  .course-panel:hover,
+  .course-panel:focus-visible {
+    flex-basis: var(--panel-open);
+  }
+  .course-panel:hover .course-panel-media img,
+  .course-panel:focus-visible .course-panel-media img {
+    transform: scale(1);
+  }
+  .course-panel:hover .course-panel-more,
+  .course-panel:focus-visible .course-panel-more {
+    grid-template-rows: 1fr;
+    opacity: 1;
+  }
+}
+@media (hover: none), (pointer: coarse) {
+  /* En pantallas táctiles no hay «hover»: la información se ve siempre. */
+  .course-panel-more {
+    grid-template-rows: 1fr;
+    opacity: 1;
+  }
+  .course-panel-tagline {
+    display: none;
+  }
+}
+.course-panel:focus-visible .course-panel-media {
+  box-shadow: 0 0 0 3px var(--ring);
+}
+.panels-bar {
+  display: flex;
+  align-items: center;
+  gap: 18px;
+  max-width: 1280px;
+  margin-inline: auto;
+  padding: 4px max(16px, 32px) 0;
+}
+.panels-progress {
+  position: relative;
+  flex: 1;
+  height: 2px;
+  background: var(--border);
+  overflow: hidden;
+}
+.panels-progress span {
+  position: absolute;
+  inset: 0;
+  background: var(--foreground);
+  transform-origin: left;
+  transition: transform 0.3s;
+}
+@media (max-width: 640px) {
+  .panels {
+    --panel-w: 74vw;
+    --panel-h: min(118vw, 520px);
+  }
+}
+
+/* ── Ficha del curso a pantalla completa ─────────────────────────────── */
+.course-sheet {
+  position: fixed;
+  inset: 0;
+  z-index: 60;
+}
+.course-sheet-backdrop {
+  position: absolute;
+  inset: 0;
+  background: var(--background);
+}
+.course-sheet-scroll {
+  position: relative;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) min(440px, 38vw);
+  height: 100%;
+}
+.course-sheet-media {
+  position: relative;
+  overflow: hidden;
+  height: 100%;
+  background: var(--secondary);
+  z-index: 1;
+}
+/* Velo claro abajo para que el título se lea sobre cualquier portada. */
+.course-sheet-media::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(
+    to top,
+    color-mix(in oklab, var(--background) 92%, transparent) 0%,
+    color-mix(in oklab, var(--background) 55%, transparent) 30%,
+    transparent 60%
+  );
+  pointer-events: none;
+}
+.course-sheet-heading {
+  z-index: 1;
+  position: absolute;
+  left: clamp(20px, 4vw, 56px);
+  right: clamp(20px, 4vw, 56px);
+  bottom: clamp(24px, 5vw, 56px);
+  color: var(--course-ink, var(--foreground));
+}
+.course-sheet-title {
+  margin-top: 10px;
+  max-width: 14ch;
+  font-family: var(--font-display);
+  font-size: clamp(44px, 6.4vw, 104px);
+  line-height: 0.98;
+}
+.course-sheet-tagline {
+  margin-top: 14px;
+  max-width: 42ch;
+  font-size: 15px;
+}
+.course-sheet-info {
+  display: flex;
+  flex-direction: column;
+  gap: 26px;
+  padding: 88px clamp(20px, 3vw, 40px) 40px;
+  overflow-y: auto;
+  background: var(--background);
+}
+.course-sheet-facts {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  border-block: 1px solid var(--border);
+}
+.course-sheet-facts > div {
+  padding: 14px 0;
+}
+.course-sheet-facts > div + div {
+  padding-left: 14px;
+  border-left: 1px solid var(--border);
+}
+.course-sheet-facts dt {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-family: var(--font-mono);
+  font-size: 10px;
+  text-transform: uppercase;
+  color: var(--muted-foreground);
+}
+.course-sheet-facts dd {
+  margin-top: 6px;
+  font-family: var(--font-display);
+  font-size: 24px;
+}
+.course-sheet-modules {
+  margin-top: 8px;
+}
+.course-sheet-modules li {
+  display: grid;
+  grid-template-columns: 28px minmax(0, 1fr) auto;
+  align-items: baseline;
+  gap: 8px;
+  padding: 10px 0;
+  border-bottom: 1px solid var(--border);
+  font-size: 14px;
+}
+.course-sheet-buy {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 18px;
+  border-radius: 14px;
+  background: var(--accent-soft);
+}
+.course-sheet-close {
+  position: absolute;
+  top: 20px;
+  right: 20px;
+  z-index: 2;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  height: 40px;
+  padding: 0 16px;
+  border-radius: 999px;
+  background: var(--primary);
+  color: var(--primary-foreground);
+  font-size: 13px;
+  font-weight: 600;
+}
+.course-sheet-close:focus-visible {
+  outline: 3px solid var(--accent);
+  outline-offset: 2px;
+}
+@media (max-width: 860px) {
+  .course-sheet-scroll {
+    display: block;
+    overflow-y: auto;
+  }
+  .course-sheet-media {
+    height: 62svh;
+  }
+  .course-sheet-info {
+    padding-top: 28px;
+    overflow: visible;
+  }
+  .course-sheet-close {
+    top: 14px;
+    right: 14px;
+  }
+}

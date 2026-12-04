@@ -20,3 +20,4 @@ The app source was imported from the user's ZIP (creative-academy-hub-main). Kee
 - Use a shared support panel and authenticated server functions for ticket conversations; RLS restricts replies to owners/admins and resolution to admins so both profiles show the same persisted state.
 
 - Keep homepage editorial artwork static and separate from the heading so decorative imagery cannot overlap navigation or text.
+- Show the homepage catalog as draggable vertical panels that open a full-screen course sheet (`?curso=<slug>`, motion `layoutId`); keep `/cursos/$slug` as the canonical page for direct links, emails and checkout returns. Homepage scroll animations live in `components/motion-kit.tsx` and respect reduced motion.
