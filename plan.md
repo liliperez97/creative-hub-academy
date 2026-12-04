@@ -132,15 +132,14 @@ Rama: `feature/emails`. La confirmación de compra depende de la Parte 2.
 
 ## Parte 4 — Tres mejoras con Claude Code
 
-Candidatas reales de esta sesión, con sus prompts guardados en el historial:
+Documentadas en [docs/mejoras-claude-code.md](docs/mejoras-claude-code.md):
 
 1. **Arrancar el proyecto en local.** Faltaban las claves de Supabase en el servidor y el proxy de la empresa bloqueaba las conexiones. Lovable no lo podía ver, porque funciona en sus propios servidores.
 2. **Vulnerabilidades de las dependencias.** Vite y Zod, actualizados con tests y build verificados.
 3. **Limpieza del código generado.** Archivos en una sola línea, código sin usar y la comprobación de admin repetida.
 
-Se pueden cambiar por otras que molestaran de verdad en Lovable.
 
-- [ ] Documentar cada mejora en `docs/mejoras-claude-code.md` con:
+- [x] Documentar cada mejora en `docs/mejoras-claude-code.md` con:
   - qué problema había;
   - por qué usar Claude Code y no Lovable;
   - el prompt exacto;
