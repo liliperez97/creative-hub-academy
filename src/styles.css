@@ -940,7 +940,10 @@ h1.hero-mega {
     grid-template-rows 0.5s cubic-bezier(0.22, 1, 0.36, 1),
     opacity 0.4s;
 }
-.course-panel-more > span:first-child {
+.course-panel-more-inner {
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
   overflow: hidden;
 }
 .course-panel-tagline {

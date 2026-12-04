@@ -128,9 +128,12 @@ export function CoursePanels({
               <span className="eyebrow">{categoryLabel(c.category)}</span>
               <span className="course-panel-title">{c.title}</span>
               <span className="course-panel-more">
-                <span className="course-panel-tagline">{c.tagline}</span>
-                <span className="course-panel-cta">
-                  {eur(c.price)} <span aria-hidden="true">·</span> Ver curso <ArrowUpRight />
+                {/* Un solo hijo: así la fila se pliega entera a 0 y no deja hueco. */}
+                <span className="course-panel-more-inner">
+                  <span className="course-panel-tagline">{c.tagline}</span>
+                  <span className="course-panel-cta">
+                    {eur(c.price)} <span aria-hidden="true">·</span> Ver curso <ArrowUpRight />
+                  </span>
                 </span>
               </span>
             </span>
