@@ -81,7 +81,12 @@ function CoursePage() {
             {course.rating ?? 4.8}
           </span>
         </div>
-        <h1 className="mt-3 max-w-4xl text-5xl leading-[1.05] md:text-7xl">{course.title}</h1>
+        <h1
+          className="mt-3 max-w-4xl text-5xl leading-[1.05] md:text-7xl"
+          style={{ viewTransitionName: "course-title" }}
+        >
+          {course.title}
+        </h1>
         <p className="mt-5 max-w-2xl text-lg text-muted-foreground">{course.tagline}</p>
         <p className="eyebrow mt-5">
           Con {course.teacher} / {course.modules.length} módulos / {lessonCount(course)} lecciones
@@ -89,7 +94,10 @@ function CoursePage() {
       </section>
       <div className="container-app mt-8 grid gap-12 lg:grid-cols-[minmax(0,1fr)_330px]">
         <div className="min-w-0">
-          <div className="relative overflow-hidden rounded-lg">
+          <div
+            className="relative overflow-hidden rounded-lg"
+            style={{ viewTransitionName: "course-cover" }}
+          >
             <img
               src={course.cover}
               alt={course.title}

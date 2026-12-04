@@ -206,7 +206,9 @@ export function CourseSheet({ course, onClose }: { course: Course; onClose: () =
         <motion.div
           layoutId={`course-media-${course.slug}`}
           className="course-sheet-media"
-          style={{ borderRadius: 0 }}
+          // Mismo nombre que la portada de /cursos/$slug: al ir al temario completo, el navegador
+          // transforma una imagen en la otra (View Transitions).
+          style={{ borderRadius: 0, viewTransitionName: "course-cover" }}
           transition={{ duration: 0.75, ease: easeOut }}
         >
           <img src={course.cover} alt="" width={768} height={1024} />
@@ -218,7 +220,11 @@ export function CourseSheet({ course, onClose }: { course: Course; onClose: () =
             transition={{ duration: 0.8, ease: easeOut, delay: 0.35 }}
           >
             <p className="eyebrow">{categoryLabel(course.category)}</p>
-            <h2 id={titleId} className="course-sheet-title">
+            <h2
+              id={titleId}
+              className="course-sheet-title"
+              style={{ viewTransitionName: "course-title" }}
+            >
               {course.title}
             </h2>
             <p className="course-sheet-tagline">{course.tagline}</p>
@@ -314,6 +320,7 @@ export function CourseSheet({ course, onClose }: { course: Course; onClose: () =
           <Link
             to="/cursos/$slug"
             params={{ slug: course.slug }}
+            viewTransition
             className="text-sm font-semibold underline underline-offset-4"
           >
             Ver el temario completo

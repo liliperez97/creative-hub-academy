@@ -1167,3 +1167,21 @@ h1.hero-mega {
     right: 14px;
   }
 }
+
+/* ── De la ficha a la página del curso (View Transitions) ─────────────── */
+::view-transition-group(course-cover),
+::view-transition-group(course-title) {
+  animation-duration: 0.7s;
+  animation-timing-function: cubic-bezier(0.22, 1, 0.36, 1);
+}
+/* La portada cambia de proporción (vertical → 16:9): se recorta en vez de deformarse. */
+::view-transition-old(course-cover),
+::view-transition-new(course-cover) {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+::view-transition-old(root),
+::view-transition-new(root) {
+  animation-duration: 0.45s;
+}
