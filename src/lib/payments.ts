@@ -4,13 +4,40 @@
 export const canAccess = (e: { payment_status: string; manual_grant: boolean; revoked: boolean }) =>
   !e.revoked && (e.payment_status === "paid" || e.manual_grant);
 
+/**
+ * Una sesión pagada da acceso al curso. Con un código del 100 % no se cobra nada y Stripe
+ * la marca como "no_payment_required": también da acceso.
+ */
+export const isPaidSession = (s: { payment_status: string }) =>
+  s.payment_status === "paid" || s.payment_status === "no_payment_required";
+
 /** Los campos de una sesión de Stripe Checkout que necesita fulfillOrder. */
 export type CheckoutSessionLike = {
   id: string;
   payment_status: string;
   amount_total: number | null;
   metadata: Record<string, string> | null;
+  /** Descuento total aplicado, en céntimos. */
+  total_details?: { amount_discount: number } | null;
+  /** El código promocional: solo su id ("promo_…") o, si se pidió expandido, el objeto con el código. */
+  discounts?: { promotion_code?: string | { code: string } | null }[] | null;
 };
+
+/** Busca en Stripe el texto de un código promocional a partir de su id. */
+export type PromotionCodeLookup = (promotionCodeId: string) => Promise<string>;
+
+/** El código promocional usado en la sesión, o null si se pagó sin código. */
+export async function discountCodeOf(
+  session: CheckoutSessionLike,
+  lookup?: PromotionCodeLookup,
+): Promise<string | null> {
+  const promo = session.discounts?.find((d) => d.promotion_code)?.promotion_code;
+  if (!promo) return null;
+  if (typeof promo !== "string") return promo.code;
+  if (!lookup) return promo;
+  // Si Stripe no responde, se guarda el id: el pago no debe fallar por esto.
+  return lookup(promo).catch(() => promo);
+}
 
 /** Dónde se guardan las compras. En producción es Supabase; en los tests, memoria. */
 export type EnrollmentStore = {
@@ -20,6 +47,8 @@ export type EnrollmentStore = {
     courseId: string;
     sessionId: string;
     amountPaid: number;
+    discountCode: string | null;
+    discountAmount: number | null;
   }): Promise<{ id: string }>;
 };
 
@@ -44,12 +73,13 @@ export type FulfillResult =
 export async function fulfillOrder(
   session: CheckoutSessionLike,
   store: EnrollmentStore,
+  lookupPromotionCode?: PromotionCodeLookup,
 ): Promise<FulfillResult> {
   const userId = session.metadata?.["user_id"];
   const courseId = session.metadata?.["course_id"];
   if (!userId || !courseId)
     return { status: "invalid", reason: "La sesión no tiene usuario o curso." };
-  if (session.payment_status !== "paid") return { status: "not_paid" };
+  if (!isPaidSession(session)) return { status: "not_paid" };
 
   const existing = await store.findBySession(session.id);
   if (existing) return { status: "already_fulfilled", enrollmentId: existing.id, userId, courseId };
@@ -59,6 +89,10 @@ export async function fulfillOrder(
     courseId,
     sessionId: session.id,
     amountPaid: (session.amount_total ?? 0) / 100,
+    discountCode: await discountCodeOf(session, lookupPromotionCode),
+    discountAmount: session.total_details?.amount_discount
+      ? session.total_details.amount_discount / 100
+      : null,
   });
   return { status: "fulfilled", enrollmentId: enrollment.id, userId, courseId };
 }

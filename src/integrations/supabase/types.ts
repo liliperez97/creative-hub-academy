@@ -75,6 +75,8 @@ export type Database = {
           amount_paid: number | null;
           confirmation_email_sent_at: string | null;
           course_id: string;
+          discount_amount: number | null;
+          discount_code: string | null;
           id: string;
           last_accessed_at: string | null;
           manual_grant: boolean;
@@ -89,6 +91,8 @@ export type Database = {
           amount_paid?: number | null;
           confirmation_email_sent_at?: string | null;
           course_id: string;
+          discount_amount?: number | null;
+          discount_code?: string | null;
           id?: string;
           last_accessed_at?: string | null;
           manual_grant?: boolean;
@@ -103,6 +107,8 @@ export type Database = {
           amount_paid?: number | null;
           confirmation_email_sent_at?: string | null;
           course_id?: string;
+          discount_amount?: number | null;
+          discount_code?: string | null;
           id?: string;
           last_accessed_at?: string | null;
           manual_grant?: boolean;

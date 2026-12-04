@@ -8,7 +8,7 @@ export const Route = createFileRoute("/api/stripe/webhook")({
       POST: async ({ request }) => {
         const [
           { supabaseAdmin },
-          { getStripe, supabaseEnrollmentStore },
+          { getStripe, supabaseEnrollmentStore, lookupPromotionCode },
           { handleStripeWebhook },
           { sendPurchaseConfirmation },
           { siteOrigin },
@@ -23,6 +23,7 @@ export const Route = createFileRoute("/api/stripe/webhook")({
           stripe: getStripe(),
           secret: process.env["STRIPE_WEBHOOK_SECRET"],
           store: supabaseEnrollmentStore(supabaseAdmin),
+          lookupPromotionCode,
           // Email de confirmación: solo se envía una vez aunque Stripe repita el evento.
           onPaid: (enrollmentId) =>
             sendPurchaseConfirmation(supabaseAdmin, enrollmentId, siteOrigin(request)),

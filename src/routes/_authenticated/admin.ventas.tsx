@@ -37,18 +37,23 @@ function Sales() {
     },
   });
   const cutoff = Date.now() - range * 86400000;
+  // Lo cobrado de verdad: con un código de descuento es menos que el precio del curso. Las
+  // compras sin importe guardado (anteriores a Stripe) cuentan a precio completo.
+  const paidAmount = (e: { course_id: string; amount_paid: number | null }) =>
+    e.amount_paid ?? courses.find((c) => c.id === e.course_id)?.price ?? 0;
+  const paidInRange =
+    live?.enroll.filter(
+      (e) => e.payment_status === "paid" && new Date(e.purchased_at).getTime() >= cutoff,
+    ) ?? [];
   const rows = courses
     .map((c, i) => {
-      const units =
-        mode === "sample"
-          ? Math.round((150 - i * 9) * (range / 30))
-          : (live?.enroll.filter(
-              (e) =>
-                e.course_id === c.id &&
-                e.payment_status === "paid" &&
-                new Date(e.purchased_at).getTime() >= cutoff,
-            ).length ?? 0);
-      return { name: c.title.slice(0, 22), full: c.title, units, total: units * c.price };
+      if (mode === "sample") {
+        const units = Math.round((150 - i * 9) * (range / 30));
+        return { name: c.title.slice(0, 22), full: c.title, units, total: units * c.price };
+      }
+      const sales = paidInRange.filter((e) => e.course_id === c.id);
+      const total = sales.reduce((n, e) => n + paidAmount(e), 0);
+      return { name: c.title.slice(0, 22), full: c.title, units: sales.length, total };
     })
     .sort((a, b) => b.units - a.units);
   const revenue = rows.reduce((n, r) => n + r.total, 0);
@@ -89,10 +94,26 @@ function Sales() {
                   e.payment_status === "paid" &&
                   new Date(e.purchased_at).toDateString() === date.toDateString(),
               )
-              .reduce((n, e) => n + (courses.find((c) => c.id === e.course_id)?.price ?? 0), 0) ??
-            0),
+              .reduce((n, e) => n + paidAmount(e), 0) ?? 0),
     };
   });
+  const codes = [
+    ...paidInRange
+      .filter((e) => e.discount_code)
+      .reduce((map, e) => {
+        const row = map.get(e.discount_code!) ?? {
+          code: e.discount_code!,
+          uses: 0,
+          discount: 0,
+          revenue: 0,
+        };
+        row.uses++;
+        row.discount += e.discount_amount ?? 0;
+        row.revenue += paidAmount(e);
+        return map.set(row.code, row);
+      }, new Map<string, { code: string; uses: number; discount: number; revenue: number }>())
+      .values(),
+  ].sort((a, b) => b.uses - a.uses);
   return (
     <div>
       <p className="eyebrow text-accent">Administración / El pulso de la academia</p>
@@ -176,6 +197,43 @@ function Sales() {
           </ResponsiveContainer>
         </div>
       </section>
+      {mode === "live" && (
+        <section className="mt-10 border-t pt-7">
+          <h2 className="text-3xl">Códigos de descuento.</h2>
+          <p className="eyebrow mt-2 text-muted-foreground">
+            Compras con código en los últimos {range} días
+          </p>
+          {codes.length === 0 ? (
+            <p className="mt-5 max-w-2xl text-sm text-muted-foreground">
+              Aún no se ha usado ningún código en este periodo. Los códigos se crean en el panel de
+              Stripe, en Catálogo de productos → Cupones, y los alumnos los escriben al pagar.
+            </p>
+          ) : (
+            <div className="mt-5 overflow-x-auto">
+              <table className="w-full min-w-[480px] text-left text-sm">
+                <thead>
+                  <tr className="eyebrow border-b text-muted-foreground">
+                    <th className="py-3 font-normal">Código</th>
+                    <th className="py-3 text-right font-normal">Usos</th>
+                    <th className="py-3 text-right font-normal">Descontado</th>
+                    <th className="py-3 text-right font-normal">Cobrado</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {codes.map((c) => (
+                    <tr key={c.code} className="border-b">
+                      <td className="py-3 font-mono">{c.code}</td>
+                      <td className="py-3 text-right">{c.uses}</td>
+                      <td className="py-3 text-right">−{eur(c.discount)}</td>
+                      <td className="py-3 text-right">{eur(c.revenue)}</td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+          )}
+        </section>
+      )}
       <div className="mt-10 grid gap-10 md:grid-cols-[minmax(0,2fr)_minmax(0,1fr)]">
         <section className="border-t pt-7">
           <h2 className="text-3xl">Los más elegidos.</h2>

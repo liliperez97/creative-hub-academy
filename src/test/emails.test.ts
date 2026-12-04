@@ -192,6 +192,19 @@ describe("plantillas", () => {
     expect(email.text).toMatch(/55,00\s€/);
   });
 
+  it("confirmación con código: muestra el código y lo descontado", () => {
+    const email = purchaseEmail({
+      name: "Marta",
+      courseTitle: "Ilustración editorial",
+      courseSlug: "ilustracion-editorial",
+      amountPaid: 44,
+      discount: { code: "BLACKFRIDAY20", amount: 11 },
+      siteUrl: site,
+    });
+    expect(email.html).toContain("BLACKFRIDAY20");
+    expect(email.text).toMatch(/Descuento: Código BLACKFRIDAY20: −11,00\s€/);
+  });
+
   it("bienvenida: saluda por el nombre y firma Laura", () => {
     const email = welcomeEmail({ name: "Marta García", siteUrl: site });
     expect(email.html).toContain("Hola, Marta:");

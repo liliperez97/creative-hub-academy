@@ -3,7 +3,7 @@
 import Stripe from "stripe";
 import type { SupabaseClient } from "@supabase/supabase-js";
 import type { Database } from "@/integrations/supabase/types";
-import type { EnrollmentStore } from "./payments";
+import type { EnrollmentStore, PromotionCodeLookup } from "./payments";
 
 let stripe: Stripe | undefined;
 
@@ -13,6 +13,10 @@ export function getStripe(): Stripe {
   stripe ??= new Stripe(key);
   return stripe;
 }
+
+/** El texto de un código promocional ("BLACKFRIDAY20") a partir de su id de Stripe. */
+export const lookupPromotionCode: PromotionCodeLookup = async (id) =>
+  (await getStripe().promotionCodes.retrieve(id)).code;
 
 export function supabaseEnrollmentStore(db: SupabaseClient<Database>): EnrollmentStore {
   return {
@@ -25,7 +29,7 @@ export function supabaseEnrollmentStore(db: SupabaseClient<Database>): Enrollmen
       if (error) throw error;
       return data;
     },
-    async markPaid({ userId, courseId, sessionId, amountPaid }) {
+    async markPaid({ userId, courseId, sessionId, amountPaid, discountCode, discountAmount }) {
       // Una fila por alumno y curso: si ya existía (pago fallido, acceso revocado…), se actualiza.
       const { data, error } = await db
         .from("enrollments")
@@ -37,6 +41,8 @@ export function supabaseEnrollmentStore(db: SupabaseClient<Database>): Enrollmen
             revoked: false,
             stripe_session_id: sessionId,
             amount_paid: amountPaid,
+            discount_code: discountCode,
+            discount_amount: discountAmount,
             purchased_at: new Date().toISOString(),
           },
           { onConflict: "user_id,course_id" },

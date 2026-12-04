@@ -7,7 +7,15 @@ import { handleStripeWebhook } from "@/lib/stripe-webhook";
 function memoryStore() {
   const rows = new Map<
     string,
-    { id: string; sessionId: string; amountPaid: number; userId: string; courseId: string }
+    {
+      id: string;
+      sessionId: string;
+      amountPaid: number;
+      userId: string;
+      courseId: string;
+      discountCode: string | null;
+      discountAmount: number | null;
+    }
   >();
   let writes = 0;
   const store: EnrollmentStore = {
@@ -61,6 +69,74 @@ describe("fulfillOrder", () => {
       status: "not_paid",
     });
     expect(rows.size).toBe(0);
+  });
+
+  it("guarda el código promocional y el descuento cuando Stripe lo envía expandido", async () => {
+    const { store, rows } = memoryStore();
+    await fulfillOrder(
+      {
+        ...paidSession,
+        amount_total: 4720,
+        total_details: { amount_discount: 1180 },
+        discounts: [{ promotion_code: { code: "BLACKFRIDAY20" } }],
+      },
+      store,
+    );
+    expect([...rows.values()][0]).toMatchObject({
+      amountPaid: 47.2,
+      discountCode: "BLACKFRIDAY20",
+      discountAmount: 11.8,
+    });
+  });
+
+  it("busca el texto del código cuando el webhook solo trae su id", async () => {
+    const { store, rows } = memoryStore();
+    const lookups: string[] = [];
+    await fulfillOrder(
+      { ...paidSession, discounts: [{ promotion_code: "promo_123" }] },
+      store,
+      async (id) => {
+        lookups.push(id);
+        return "EXALUMNOS";
+      },
+    );
+    expect(lookups).toEqual(["promo_123"]);
+    expect([...rows.values()][0]).toMatchObject({ discountCode: "EXALUMNOS" });
+  });
+
+  it("si Stripe no responde al buscar el código, guarda su id y el pago sigue adelante", async () => {
+    const { store, rows } = memoryStore();
+    const result = await fulfillOrder(
+      { ...paidSession, discounts: [{ promotion_code: "promo_123" }] },
+      store,
+      async () => {
+        throw new Error("Stripe caído");
+      },
+    );
+    expect(result.status).toBe("fulfilled");
+    expect([...rows.values()][0]).toMatchObject({ discountCode: "promo_123" });
+  });
+
+  it("sin código, no guarda descuento", async () => {
+    const { store, rows } = memoryStore();
+    await fulfillOrder(paidSession, store);
+    expect([...rows.values()][0]).toMatchObject({ discountCode: null, discountAmount: null });
+  });
+
+  it("un código del 100 % (sin cobro) también da acceso", async () => {
+    const { store, rows } = memoryStore();
+    const result = await fulfillOrder(
+      {
+        ...paidSession,
+        payment_status: "no_payment_required",
+        amount_total: 0,
+        total_details: { amount_discount: 5900 },
+        discounts: [{ promotion_code: { code: "REGALO" } }],
+      },
+      store,
+    );
+    expect(result.status).toBe("fulfilled");
+    expect([...rows.values()][0]).toMatchObject({ amountPaid: 0, discountAmount: 59 });
   });
 
   it("rechaza sesiones sin usuario o curso", async () => {
