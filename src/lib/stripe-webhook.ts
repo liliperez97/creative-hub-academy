@@ -1,5 +1,10 @@
 import type Stripe from "stripe";
-import { fulfillOrder, type CheckoutSessionLike, type EnrollmentStore } from "./payments";
+import {
+  fulfillOrder,
+  type CheckoutSessionLike,
+  type EnrollmentStore,
+  type PromotionCodeLookup,
+} from "./payments";
 
 // Eventos que confirman un pago de Checkout. El segundo llega en métodos de pago que tardan
 // en confirmarse; con tarjeta basta el primero.
@@ -23,6 +28,8 @@ export async function handleStripeWebhook(
     stripe: Stripe;
     secret: string | undefined;
     store: EnrollmentStore;
+    /** Para guardar el texto del código promocional usado. */
+    lookupPromotionCode?: PromotionCodeLookup;
     /** Después de registrar el pago (p. ej. el email de confirmación). Si falla, no se reintenta el webhook. */
     onPaid?: (enrollmentId: string) => Promise<unknown>;
   },
@@ -48,7 +55,11 @@ export async function handleStripeWebhook(
   if (!PAID_EVENTS.has(event.type)) return json(200, { received: true });
 
   try {
-    const result = await fulfillOrder(event.data.object as CheckoutSessionLike, deps.store);
+    const result = await fulfillOrder(
+      event.data.object as CheckoutSessionLike,
+      deps.store,
+      deps.lookupPromotionCode,
+    );
     if (result.status === "invalid") console.error(`[stripe] ${event.id}: ${result.reason}`);
     if ((result.status === "fulfilled" || result.status === "already_fulfilled") && deps.onPaid)
       // El acceso ya está activado: un fallo aquí se registra, pero no hace fallar el webhook.

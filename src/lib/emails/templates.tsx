@@ -235,9 +235,15 @@ export function purchaseEmail(input: {
   courseTitle: string;
   courseSlug: string;
   amountPaid: number | null;
+  /** Código promocional usado y cuánto se descontó, si lo hubo. */
+  discount?: { code: string; amount: number | null } | null;
   siteUrl: string;
 }): RenderedEmail {
   const url = `${input.siteUrl}/mi-cuenta/${input.courseSlug}`;
+  const discountLine = input.discount
+    ? `Código ${input.discount.code}` +
+      (input.discount.amount ? `: −${euros(input.discount.amount)}` : "")
+    : null;
   const intro = `Tu compra se ha completado y «${input.courseTitle}» ya está en tu panel. Puedes empezar ahora mismo: las lecciones te esperan y avanzan a tu ritmo.`;
   return {
     subject: purchaseSubject(input.courseTitle),
@@ -266,6 +272,13 @@ export function purchaseEmail(input: {
                     {euros(input.amountPaid)}
                   </>
                 )}
+                {discountLine && (
+                  <>
+                    <br />
+                    <span style={{ color: color.muted }}>Descuento: </span>
+                    {discountLine}
+                  </>
+                )}
               </td>
             </tr>
           </tbody>
@@ -280,7 +293,8 @@ export function purchaseEmail(input: {
       greeting(input.name),
       intro,
       `Curso: ${input.courseTitle}` +
-        (input.amountPaid !== null ? `\nImporte pagado: ${euros(input.amountPaid)}` : ""),
+        (input.amountPaid !== null ? `\nImporte pagado: ${euros(input.amountPaid)}` : "") +
+        (discountLine ? `\nDescuento: ${discountLine}` : ""),
       `Empezar el curso: ${url}`,
       signatureText,
     ].join("\n\n"),

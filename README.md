@@ -34,6 +34,8 @@ El acceso a un curso se concede cuando la compra está pagada o cuando administr
 
 **Pagos.** El alumno compra con Stripe Checkout (de momento en modo test) y tiene acceso al momento. El webhook de Stripe registra la compra; si tarda, la página de éxito la activa igualmente. Una compra nunca se registra dos veces.
 
+**Códigos de descuento.** La página de pago de Stripe tiene el campo «Añadir código promocional». Los códigos se crean en el panel de Stripe, en **Catálogo de productos → Cupones**: primero el cupón (por ejemplo, 20 % o 10 €) y dentro de él uno o varios códigos (por ejemplo, `BLACKFRIDAY20`). Stripe controla las fechas, los límites de uso y los primeros pedidos. Cada compra guarda el código usado y lo descontado; se ven en **Administración → Ventas** y en el email de confirmación. Un código del 100 % también da acceso. Los códigos de modo test solo funcionan con las claves de test.
+
 **Emails.** Con Resend se envían tres emails:
 
 - **Bienvenida**: al entrar por primera vez con la cuenta confirmada.

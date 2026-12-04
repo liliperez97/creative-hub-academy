@@ -2,7 +2,7 @@ import { createServerFn } from "@tanstack/react-start";
 import { getRequest } from "@tanstack/react-start/server";
 import { z } from "zod";
 import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
-import { canAccess, fulfillOrder, toCents } from "./payments";
+import { canAccess, fulfillOrder, isPaidSession, toCents } from "./payments";
 import { siteOrigin } from "./emails/site-url";
 
 // Los módulos de servidor (Stripe y la clave secreta de Supabase) se cargan dentro de cada
@@ -45,6 +45,8 @@ export const startCheckout = createServerFn({ method: "POST" })
       const session = await getStripe().checkout.sessions.create({
         mode: "payment",
         locale: "es",
+        // Campo «Añadir código promocional». Los códigos se crean en el panel de Stripe.
+        allow_promotion_codes: true,
         ...(email ? { customer_email: email } : {}),
         client_reference_id: context.userId,
         metadata: { user_id: context.userId, course_id: course.id },
@@ -88,7 +90,10 @@ export const confirmCheckout = createServerFn({ method: "POST" })
     ] = await serverModules();
     let session;
     try {
-      session = await getStripe().checkout.sessions.retrieve(data.sessionId);
+      // Con el código promocional expandido, para guardar su texto sin otra consulta.
+      session = await getStripe().checkout.sessions.retrieve(data.sessionId, {
+        expand: ["discounts.promotion_code"],
+      });
     } catch {
       throw new Error("No encontramos este pago.");
     }
@@ -102,7 +107,7 @@ export const confirmCheckout = createServerFn({ method: "POST" })
       .maybeSingle();
     const info = { slug: course?.slug ?? null, title: course?.title ?? null };
 
-    if (session.payment_status === "paid") {
+    if (isPaidSession(session)) {
       const result = await fulfillOrder(session, supabaseEnrollmentStore(supabaseAdmin));
       // Si el webhook aún no ha llegado, el email de confirmación sale desde aquí (una sola vez).
       if (result.status === "fulfilled" || result.status === "already_fulfilled")

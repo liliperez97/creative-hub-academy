@@ -43,7 +43,7 @@ export function sendPurchaseConfirmation(db: DB, enrollmentId: string, siteUrl: 
         .eq("id", enrollmentId)
         .eq("payment_status", "paid")
         .is("confirmation_email_sent_at", null)
-        .select("user_id,course_id,amount_paid")
+        .select("user_id,course_id,amount_paid,discount_code,discount_amount")
         .maybeSingle();
       if (error) throw error;
       return data;
@@ -62,6 +62,9 @@ export function sendPurchaseConfirmation(db: DB, enrollmentId: string, siteUrl: 
           courseTitle: course.data.title,
           courseSlug: course.data.slug,
           amountPaid: enrollment.amount_paid,
+          discount: enrollment.discount_code
+            ? { code: enrollment.discount_code, amount: enrollment.discount_amount }
+            : null,
           siteUrl,
         }),
       );
