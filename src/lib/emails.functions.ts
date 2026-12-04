@@ -69,7 +69,13 @@ const sample = {
 type Templates = Awaited<ReturnType<typeof serverModules>>[3];
 const samples = (t: Templates, siteUrl: string) => ({
   welcome: t.welcomeEmail({ name: sample.name, siteUrl }),
-  purchase: t.purchaseEmail({ ...sample, amountPaid: 55, siteUrl }),
+  // Con un código de ejemplo, para ver también la línea de descuento.
+  purchase: t.purchaseEmail({
+    ...sample,
+    amountPaid: 44,
+    discount: { code: "ACADEMIACREATIVA20", amount: 11 },
+    siteUrl,
+  }),
   reminder: t.reminderEmail({
     ...sample,
     daysInactive: 16,
