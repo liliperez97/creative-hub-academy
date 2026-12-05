@@ -334,9 +334,7 @@ select.field {
   object-fit: cover;
   transition: transform 0.6s;
 }
-.course-card:hover .course-portrait-image {
-  transform: scale(1.045);
-}
+
 .course-portrait-heading {
   position: absolute;
   inset: auto 20px 112px;
@@ -739,6 +737,8 @@ h1.hero-mega {
 /* Static editorial artwork keeps the title and imagery separate. */
 .hero-stage {
   position: relative;
+  /* El contenido baja con el scroll (parallax): se recorta aquí para no pisar la franja de cifras. */
+  overflow: clip;
 }
 /* Course cards: clean image + body */
 .course-card {
@@ -762,9 +762,7 @@ h1.hero-mega {
   border-radius: 18px;
   background: var(--secondary);
 }
-.course-media:hover .course-portrait-image {
-  transform: scale(1.045);
-}
+
 .course-media-pill {
   position: absolute;
   left: 10px;
@@ -825,4 +823,240 @@ h1.hero-mega {
 }
 .course-body .course-portrait-description {
   min-height: 3em;
+}
+
+/* ── Animaciones de la portada ───────────────────────────────────────── */
+.line-mask {
+  display: block;
+  overflow: hidden;
+  /* Deja sitio a los rasgos de la tipografía que bajan de la línea (g, p, y). */
+  padding-bottom: 0.08em;
+  margin-bottom: -0.08em;
+}
+.line-inner {
+  display: block;
+  will-change: transform;
+}
+.scroll-marquee {
+  overflow: hidden;
+  padding-block: 18px;
+  border-block: 1px solid var(--border);
+}
+.scroll-marquee-row {
+  display: flex;
+  gap: 0.5em;
+  width: max-content;
+  font-family: var(--font-display);
+  font-size: clamp(56px, 10vw, 148px);
+  line-height: 1;
+  white-space: nowrap;
+}
+.scroll-marquee-row span:nth-child(even) {
+  color: transparent;
+  -webkit-text-stroke: 1px var(--foreground);
+}
+
+/* ── Catálogo en cuadrícula ──────────────────────────────────────────── */
+.course-grid {
+  display: grid;
+  gap: 40px;
+  max-width: 1120px;
+  margin-inline: auto;
+}
+@media (min-width: 640px) {
+  .course-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+@media (min-width: 1024px) {
+  .course-grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    column-gap: 56px;
+  }
+}
+.course-media-frame {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  border-radius: inherit;
+}
+.course-media-zoom {
+  position: absolute;
+  inset: 0;
+}
+
+/* ── De la tarjeta a la página del curso (View Transitions) ──────────── */
+::view-transition-group(course-cover),
+::view-transition-group(course-title) {
+  animation-duration: 0.7s;
+  animation-timing-function: cubic-bezier(0.22, 1, 0.36, 1);
+}
+/* La portada cambia de proporción (vertical → 16:9): se recorta en vez de deformarse. */
+::view-transition-old(course-cover),
+::view-transition-new(course-cover) {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+::view-transition-old(root),
+::view-transition-new(root) {
+  animation-duration: 0.45s;
+}
+
+/* ── Portada al hacer scroll ──────────────────────────────────────────── */
+/* Franja de disciplinas a todo el ancho, sin fondo. */
+.pill-marquee {
+  margin: 8px 0 clamp(40px, 6vw, 72px);
+  overflow: hidden;
+  padding-block: 0.12em;
+}
+.pill-marquee .scroll-marquee-row {
+  font-size: clamp(44px, 8.5vw, 124px);
+}
+.pill-marquee .scroll-marquee-row span:nth-child(even) {
+  color: inherit;
+  -webkit-text-stroke: 0;
+  font-style: italic;
+}
+
+/* Pasos: título fijo a la izquierda y tarjetas que se apilan a la derecha. */
+.steps-layout {
+  display: grid;
+  gap: 40px;
+}
+.steps-list {
+  display: grid;
+  gap: 16px;
+}
+.step-card {
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+  padding: 28px;
+  border-radius: 28px;
+  background: var(--background);
+  box-shadow: 0 18px 40px -24px rgb(0 0 0 / 0.35);
+}
+@media (min-width: 768px) {
+  .steps-layout {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1.1fr);
+    gap: 56px;
+  }
+  .steps-intro {
+    position: sticky;
+    top: 120px;
+    align-self: start;
+  }
+  .steps-list {
+    gap: 24px;
+  }
+  .step-card {
+    position: sticky;
+    top: calc(120px + var(--i, 0) * 28px);
+    padding: 36px 40px;
+  }
+}
+
+/* Cierre: icono, pregunta y la palabra gigante que asoma por abajo. */
+.cta-stage {
+  position: relative;
+  overflow: hidden;
+  padding-top: clamp(72px, 10vw, 128px);
+  background: var(--background);
+}
+.cta-icon {
+  display: inline-grid;
+  place-items: center;
+  width: 64px;
+  height: 64px;
+  border-radius: 20px;
+  background: var(--accent);
+  color: var(--accent-foreground);
+  box-shadow: var(--shadow-accent, 0 14px 30px -12px rgb(0 0 0 / 0.3));
+}
+.cta-wordmark {
+  margin-top: clamp(24px, 4vw, 48px);
+  margin-bottom: -0.2em;
+  text-align: center;
+  font-family: var(--font-display);
+  font-style: italic;
+  font-size: clamp(96px, 25vw, 400px);
+  line-height: 0.9;
+  letter-spacing: -0.03em;
+  color: var(--foreground);
+  white-space: nowrap;
+}
+.cta-wordmark span {
+  color: var(--accent);
+}
+
+/* Al pasar el ratón por la tarjeta, la portada se acerca un poco. */
+.course-card:hover .course-portrait-image {
+  transform: scale(1.045);
+}
+
+/* Vídeo del objeto girando: aparece encima de la foto mientras se reproduce. */
+.course-media-video {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  opacity: 0;
+  transition: opacity 0.35s;
+  pointer-events: none;
+}
+.course-card:hover .course-media-video {
+  opacity: 1;
+}
+
+/* Flash de cámara: al pasar el ratón, la cámara «dispara» una vez. */
+.course-fx-flash {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  opacity: 0;
+  background:
+    radial-gradient(
+      circle at var(--fx-x) var(--fx-y),
+      rgb(255 255 255 / 1) 0%,
+      rgb(255 255 255 / 0.9) 6%,
+      rgb(255 250 235 / 0.55) 20%,
+      transparent 55%
+    ),
+    rgb(255 255 255 / 0.35);
+}
+@media (hover: hover) and (prefers-reduced-motion: no-preference) {
+  .has-flash:hover .course-fx-flash {
+    animation: camera-flash 0.9s ease-out 0.25s both;
+  }
+  .has-flash:hover .course-portrait-image {
+    animation: camera-click 0.9s ease-out 0.25s both;
+  }
+}
+@keyframes camera-flash {
+  0% {
+    opacity: 0;
+  }
+  8% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+  }
+}
+/* Al disparar, la cámara da un pequeño respingo. */
+@keyframes camera-click {
+  0% {
+    transform: scale(1.045);
+  }
+  6% {
+    transform: scale(1.03) translateY(0.6%);
+  }
+  18% {
+    transform: scale(1.05);
+  }
+  100% {
+    transform: scale(1.045);
+  }
 }

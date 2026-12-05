@@ -1,9 +1,9 @@
-import branding from "@/assets/object-brand.jpg";
-import ilustracion from "@/assets/object-illustration.jpg";
-import motion from "@/assets/object-motion-simple.jpg";
-import diseno from "@/assets/object-graphic.jpg";
+import branding from "@/assets/playful-brand.jpg";
+import ilustracion from "@/assets/playful-illustration.jpg";
+import motion from "@/assets/playful-motion.jpg";
+import diseno from "@/assets/playful-graphic.jpg";
 import naming from "@/assets/object-naming.jpg";
-import logoAnimado from "@/assets/object-logo-motion-simple.jpg";
+import logoAnimado from "@/assets/playful-logo-motion.jpg";
 
 export type Category = "diseno" | "branding" | "ilustracion" | "motion";
 export const CATEGORIES: { id: Category | "all"; label: string }[] = [
@@ -274,12 +274,12 @@ export const COURSES: Course[] = [
   },
 ];
 
-import packaging from "@/assets/object-packaging-mint.jpg";
-import typography from "@/assets/object-typography-simple.jpg";
+import packaging from "@/assets/playful-packaging.jpg";
+import typography from "@/assets/playful-typography.jpg";
 import collage from "@/assets/object-collage.jpg";
-import editorial from "@/assets/object-editorial.jpg";
-import threeD from "@/assets/object-3d.jpg";
-import direction from "@/assets/object-direction.jpg";
+import editorial from "@/assets/playful-editorial.jpg";
+import threeD from "@/assets/playful-3d.jpg";
+import direction from "@/assets/playful-direction.jpg";
 const extra: [string, string, Category, number, string, string][] = [
   [
     "Packaging con personalidad",

@@ -1,4 +1,4 @@
-import { createFileRoute, notFound, Link, useNavigate } from "@tanstack/react-router";
+import { createFileRoute, notFound, Link } from "@tanstack/react-router";
 import { teacherImage } from "@/lib/teachers";
 import { useState, useRef, useEffect } from "react";
 import {
@@ -18,10 +18,8 @@ import {
 import { Button } from "@/components/ui/button";
 import { PageShell } from "@/components/site";
 import { categoryLabel, eur, lessonCount, courseHours, type LessonType } from "@/lib/data";
-import { toast } from "sonner";
-import { useCatalog, useAccount, canAccess, meta, catalogOptions } from "@/lib/academy";
-import { useAuth } from "@/lib/auth";
-import { startCheckout } from "@/lib/checkout.functions";
+import { useCatalog, meta, catalogOptions } from "@/lib/academy";
+import { buyLabel, usePurchase } from "@/lib/use-purchase";
 export const Route = createFileRoute("/cursos/$slug")({
   // ?compra=cancelada: el alumno ha vuelto de Stripe sin pagar.
   validateSearch: (search: Record<string, unknown>): { compra?: "cancelada" } =>
@@ -83,7 +81,12 @@ function CoursePage() {
             {course.rating ?? 4.8}
           </span>
         </div>
-        <h1 className="mt-3 max-w-4xl text-5xl leading-[1.05] md:text-7xl">{course.title}</h1>
+        <h1
+          className="mt-3 max-w-4xl text-5xl leading-[1.05] md:text-7xl"
+          style={{ viewTransitionName: "course-title" }}
+        >
+          {course.title}
+        </h1>
         <p className="mt-5 max-w-2xl text-lg text-muted-foreground">{course.tagline}</p>
         <p className="eyebrow mt-5">
           Con {course.teacher} / {course.modules.length} módulos / {lessonCount(course)} lecciones
@@ -91,7 +94,10 @@ function CoursePage() {
       </section>
       <div className="container-app mt-8 grid gap-12 lg:grid-cols-[minmax(0,1fr)_330px]">
         <div className="min-w-0">
-          <div className="relative overflow-hidden rounded-lg">
+          <div
+            className="relative overflow-hidden rounded-lg"
+            style={{ viewTransitionName: "course-cover" }}
+          >
             <img
               src={course.cover}
               alt={course.title}
@@ -319,38 +325,4 @@ function CoursePage() {
       </div>
     </PageShell>
   );
-}
-
-const buyLabel = (owned: boolean, buying: boolean) =>
-  owned ? "Ir al curso" : buying ? "Abriendo el pago…" : "Comprar ahora";
-
-/**
- * Botón de compra: sin sesión, lleva al login y vuelve al curso; si ya tiene el curso, lo abre;
- * si no, crea la sesión de pago en el servidor y abre Stripe Checkout.
- */
-function usePurchase(course: { id: string; slug: string }) {
-  const auth = useAuth();
-  const account = useAccount();
-  const navigate = useNavigate();
-  const [buying, setBuying] = useState(false);
-  const owned = !!account.data?.enrollments.some((e) => e.course_id === course.id && canAccess(e));
-  const openCourse = () => navigate({ to: "/mi-cuenta/$slug", params: { slug: course.slug } });
-
-  async function buy() {
-    if (owned) return openCourse();
-    if (!auth.account)
-      return navigate({ to: "/login", search: { redirect: `/cursos/${course.slug}` } });
-    setBuying(true);
-    try {
-      const result = await startCheckout({ data: { courseId: course.id } });
-      if (result.owned) return openCourse();
-      window.location.assign(result.url);
-    } catch (error) {
-      setBuying(false);
-      toast.error(
-        error instanceof Error ? error.message : "No se pudo iniciar el pago. Inténtalo de nuevo.",
-      );
-    }
-  }
-  return { buy, buying, owned };
 }

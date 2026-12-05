@@ -1,13 +1,12 @@
 import { Link, useNavigate, useRouterState } from "@tanstack/react-router";
 import { useEffect, useRef, type ReactNode } from "react";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
-import { ArrowUpRight, Star, LogOut, Asterisk, UserRound, LayoutDashboard } from "lucide-react";
+import { ArrowUpRight, LogOut, Asterisk, UserRound, LayoutDashboard } from "lucide-react";
 import { useSession } from "@/lib/session";
 import { useAuth } from "@/lib/auth";
 import { supabase } from "@/integrations/supabase/client";
 import { useAccount } from "@/lib/academy";
 import { panelForRole } from "@/lib/auth-state";
-import { eur, courseHours, type Course } from "@/lib/data";
 import { Button } from "@/components/ui/button";
 export function Logo() {
   return (
@@ -178,45 +177,6 @@ export function Reveal({ children, className = "" }: { children: ReactNode; clas
     <div ref={ref} className={`reveal ${className}`}>
       {children}
     </div>
-  );
-}
-export function CourseCard({ course }: { course: Course }) {
-  return (
-    <article className="course-card group">
-      <Link to="/cursos/$slug" params={{ slug: course.slug }} className="course-media">
-        <img
-          src={course.cover}
-          alt={course.title}
-          loading="lazy"
-          width={768}
-          height={1024}
-          className="course-portrait-image"
-        />
-      </Link>
-      <div className="course-body">
-        <span className="inline-flex items-center gap-1 text-xs text-muted-foreground">
-          <Star className="size-3 fill-accent text-accent" />
-          {course.rating ?? 4.8} · {course.modules.length} módulos · {courseHours(course)}
-        </span>
-        <h3 className="course-body-title">
-          <Link to="/cursos/$slug" params={{ slug: course.slug }}>
-            {course.title}
-          </Link>
-        </h3>
-        <p className="course-portrait-description text-muted-foreground">{course.tagline}</p>
-        <div className="mt-4 flex items-center justify-between gap-3">
-          <div className="min-w-0">
-            <p className="truncate text-xs text-muted-foreground">Con {course.teacher}</p>
-            <p className="mt-0.5 font-semibold">{eur(course.price)}</p>
-          </div>
-          <Button asChild variant="accent" className="course-pill rounded-full">
-            <Link to="/cursos/$slug" params={{ slug: course.slug }}>
-              Ver curso <ArrowUpRight />
-            </Link>
-          </Button>
-        </div>
-      </div>
-    </article>
   );
 }
 export function ProgressBar({ value }: { value: number }) {

@@ -1,7 +1,19 @@
-import { createFileRoute } from "@tanstack/react-router";
-import { useState } from "react";
-import { ArrowUpRight, ArrowDown, Star, Quote } from "lucide-react";
-import { PageShell, CourseCard, Reveal } from "@/components/site";
+import { createFileRoute, Link } from "@tanstack/react-router";
+import { useRef, useState } from "react";
+import { MotionConfig, motion, useScroll, useTransform } from "motion/react";
+import { ArrowUpRight, ArrowDown, Asterisk, Star, Quote } from "lucide-react";
+import { PageShell } from "@/components/site";
+import { CourseGrid } from "@/components/course-catalog";
+import {
+  CountUp,
+  FadeUp,
+  GrowSection,
+  Lines,
+  Parallax,
+  ScrollMarquee,
+  ScrollZoom,
+  easeOut,
+} from "@/components/motion-kit";
 import { Button } from "@/components/ui/button";
 import { CATEGORIES, COURSES, TESTIMONIALS, type Category } from "@/lib/data";
 import { useCatalog, meta, catalogOptions } from "@/lib/academy";
@@ -22,6 +34,19 @@ function Home() {
   const [cat, setCat] = useState<Category | "all">("all");
   const [sort, setSort] = useState("popular");
   const { data: courses = COURSES } = useCatalog();
+  const hero = useRef<HTMLElement>(null);
+  const { scrollYProgress: heroProgress } = useScroll({
+    target: hero,
+    offset: ["start start", "end start"],
+  });
+  const heroY = useTransform(heroProgress, [0, 1], [0, 120]);
+  const cta = useRef<HTMLElement>(null);
+  const { scrollYProgress: ctaProgress } = useScroll({
+    target: cta,
+    offset: ["start end", "end end"],
+  });
+  const wordY = useTransform(ctaProgress, [0, 1], ["55%", "8%"]);
+  const heroOpacity = useTransform(heroProgress, [0, 0.9], [1, 0]);
   const list = courses
     .filter((c) => c.status === "publicado" && (cat === "all" || cat === c.category))
     .sort((a, b) =>
@@ -32,246 +57,321 @@ function Home() {
           : (b.students ?? 0) - (a.students ?? 0),
     );
   return (
-    <PageShell>
-      <section className="hero-stage pb-8 pt-5 md:pb-10 md:pt-7">
-        <div className="container-app">
-          <div className="grid grid-cols-[minmax(0,1fr)_auto] items-start gap-4 text-[10px] font-semibold uppercase">
-            <p className="text-muted-foreground">Una academia de Laura Martínez</p>
-            <p className="text-right">
-              Diseño · Branding
-              <br />
-              Ilustración · Motion
-            </p>
-          </div>
-          <h1 className="hero-mega mt-4 pb-2 text-center md:mt-5">
-            <span className="hero-academia">Academia</span>{" "}
-            <span className="hero-creative">
-              creativa<span className="hero-period">.</span>
-            </span>
-          </h1>
-          <p className="mx-auto mt-3 max-w-lg text-center text-sm leading-relaxed text-muted-foreground">
-            Menos mirar. Más crear. Aprende con quienes viven del diseño y dale forma a lo que
-            tienes en mente.
-          </p>
-          <div className="mt-4 flex justify-center">
-            <Button asChild variant="accent" className="h-10 rounded-full px-5 font-semibold">
-              <a href="#catalogo">
-                Explorar cursos <ArrowUpRight />
-              </a>
-            </Button>
-          </div>
-        </div>
-      </section>
-      <div className="border-y bg-background">
-        <div className="container-app grid grid-cols-3 gap-4 py-7">
-          <div>
-            <span className="text-3xl font-extrabold">+2.500</span>
-            <p className="eyebrow mt-1 text-muted-foreground">Alumnos creativos</p>
-          </div>
-          <div className="border-l pl-5">
-            <span className="text-3xl font-extrabold">12</span>
-            <p className="eyebrow mt-1 text-muted-foreground">Cursos / 4 disciplinas</p>
-          </div>
-          <div className="border-l pl-5">
-            <span className="text-3xl font-extrabold">4,8 ★</span>
-            <p className="eyebrow mt-1 text-muted-foreground">Valoración media</p>
-          </div>
-        </div>
-      </div>
-      <section id="catalogo" className="container-app scroll-mt-8 py-16 md:py-20">
-        <Reveal>
-          <div className="flex flex-col justify-between gap-5 md:flex-row md:items-end">
-            <div>
-              <p className="eyebrow text-muted-foreground">01 — Encuentra tu próximo proyecto</p>
-              <h2 className="section-title mt-3">
-                Tu curiosidad.
+    <MotionConfig reducedMotion="user">
+      <PageShell>
+        <section ref={hero} className="hero-stage pb-8 pt-5 md:pb-10 md:pt-7">
+          <motion.div className="container-app" style={{ y: heroY, opacity: heroOpacity }}>
+            <div className="grid grid-cols-[minmax(0,1fr)_auto] items-start gap-4 text-[10px] font-semibold uppercase">
+              <p className="text-muted-foreground">Una academia de Laura Martínez</p>
+              <p className="text-right">
+                Diseño · Branding
                 <br />
-                <em>Tu siguiente curso.</em>
-              </h2>
+                Ilustración · Motion
+              </p>
             </div>
-            <p className="max-w-xs text-sm text-muted-foreground">
-              De una idea en una libreta a una pieza de portfolio. Empieza donde estás.
-            </p>
-          </div>
-        </Reveal>
-        <div className="mt-9 flex flex-col justify-between gap-4 border-y py-4 lg:flex-row">
-          <div role="tablist" aria-label="Categorías" className="flex flex-wrap gap-1">
-            {CATEGORIES.map((c) => (
-              <Button
-                key={c.id}
-                role="tab"
-                aria-selected={cat === c.id}
-                variant={cat === c.id ? "default" : "ghost"}
-                className="rounded-full px-4 text-xs"
-                onClick={() => setCat(c.id)}
-              >
-                {c.label}
-              </Button>
-            ))}
-          </div>
-          <label className="flex shrink-0 items-center gap-3 text-xs text-muted-foreground">
-            Ordenar
-            <select
-              className="border-none bg-transparent py-2 font-semibold text-foreground"
-              value={sort}
-              onChange={(e) => setSort(e.target.value)}
+            <Lines
+              as="h1"
+              onMount
+              className="hero-mega mt-4 pb-2 text-center md:mt-5"
+              lines={[
+                <>
+                  <span className="hero-academia">Academia</span>{" "}
+                  <span className="hero-creative">
+                    creativa<span className="hero-period">.</span>
+                  </span>
+                </>,
+              ]}
+            />
+            <motion.p
+              className="mx-auto mt-3 max-w-lg text-center text-sm leading-relaxed text-muted-foreground"
+              initial={{ opacity: 0, y: 16 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ duration: 0.9, ease: easeOut, delay: 0.45 }}
             >
-              <option value="popular">Más popular</option>
-              <option value="new">Más nuevo</option>
-              <option value="price">Precio: menor a mayor</option>
-            </select>
-          </label>
-        </div>
-        <div className="mx-auto mt-9 grid max-w-[1120px] gap-x-10 gap-y-10 sm:grid-cols-2 lg:grid-cols-3 lg:gap-x-14">
-          {list.map((c) => (
-            <Reveal key={c.id}>
-              <CourseCard course={c} />
-            </Reveal>
-          ))}
-        </div>
-      </section>
-      <section className="bg-mustard py-16 md:py-20">
-        <div className="container-app">
-          <Reveal>
-            <p className="eyebrow">02 — A tu manera</p>
-            <div className="mt-4 flex items-start justify-between gap-5">
-              <h2 className="section-title">
-                El proceso es tuyo.
-                <br />
-                El primer paso, también.
-              </h2>
-              <ArrowDown className="hidden size-14 md:block" />
+              Menos mirar. Más crear. Aprende con quienes viven del diseño y dale forma a lo que
+              tienes en mente.
+            </motion.p>
+            <motion.div
+              className="mt-4 flex justify-center"
+              initial={{ opacity: 0, scale: 0.9 }}
+              animate={{ opacity: 1, scale: 1 }}
+              transition={{ duration: 0.7, ease: easeOut, delay: 0.65 }}
+            >
+              <Button asChild variant="accent" className="h-10 rounded-full px-5 font-semibold">
+                <a href="#catalogo">
+                  Explorar cursos <ArrowUpRight />
+                </a>
+              </Button>
+            </motion.div>
+          </motion.div>
+        </section>
+        <div className="border-y bg-background">
+          <div className="container-app grid grid-cols-3 gap-4 py-7">
+            <div>
+              <CountUp
+                to={2500}
+                format={formatStudents}
+                className="text-3xl font-extrabold tabular-nums"
+              />
+              <p className="eyebrow mt-1 text-muted-foreground">Alumnos creativos</p>
             </div>
-            <div className="mt-12 grid gap-8 md:grid-cols-3">
-              {[
-                [
-                  "01",
-                  "Encuentra tu chispa",
-                  "Elige la disciplina y el proyecto que despiertan tu curiosidad.",
-                ],
-                [
-                  "02",
-                  "Hazlo a tu ritmo",
-                  "Lecciones, ejercicios y recursos. Vuelve a ellos cuando lo necesites.",
-                ],
-                [
-                  "03",
-                  "Crea algo tuyo",
-                  "Completa tu proyecto y consigue tu certificado de finalización.",
-                ],
-              ].map(([n, t, d]) => (
-                <div key={n} className="border-t border-foreground/30 pt-5">
-                  <span className="font-display text-6xl">{n}</span>
-                  <h3 className="mt-5 text-3xl">{t}</h3>
-                  <p className="mt-3 max-w-xs text-sm leading-relaxed">{d}</p>
-                </div>
+            <div className="border-l pl-5">
+              <CountUp
+                to={12}
+                format={formatInt}
+                className="text-3xl font-extrabold tabular-nums"
+              />
+              <p className="eyebrow mt-1 text-muted-foreground">Cursos / 4 disciplinas</p>
+            </div>
+            <div className="border-l pl-5">
+              <CountUp
+                to={4.8}
+                format={formatRating}
+                className="whitespace-nowrap text-3xl font-extrabold tabular-nums"
+              />
+              <p className="eyebrow mt-1 text-muted-foreground">Valoración media</p>
+            </div>
+          </div>
+        </div>
+        <section id="catalogo" className="scroll-mt-8 py-16 md:py-20">
+          <div className="container-app">
+            <div className="flex flex-col justify-between gap-5 md:flex-row md:items-end">
+              <div>
+                <FadeUp y={12}>
+                  <p className="eyebrow text-muted-foreground">
+                    01 — Encuentra tu próximo proyecto
+                  </p>
+                </FadeUp>
+                <Lines
+                  className="section-title mt-3"
+                  lines={["Tu curiosidad.", <em key="em">Tu siguiente curso.</em>]}
+                />
+              </div>
+              <FadeUp delay={0.2} className="max-w-xs text-sm text-muted-foreground">
+                De una idea en una libreta a una pieza de portfolio. Empieza donde estás.
+              </FadeUp>
+            </div>
+            <div className="mt-9 flex flex-col justify-between gap-4 border-y py-4 lg:flex-row">
+              <div role="tablist" aria-label="Categorías" className="flex flex-wrap gap-1">
+                {CATEGORIES.map((c) => (
+                  <Button
+                    key={c.id}
+                    role="tab"
+                    aria-selected={cat === c.id}
+                    variant={cat === c.id ? "default" : "ghost"}
+                    className="rounded-full px-4 text-xs"
+                    onClick={() => setCat(c.id)}
+                  >
+                    {c.label}
+                  </Button>
+                ))}
+              </div>
+              <label className="flex shrink-0 items-center gap-3 text-xs text-muted-foreground">
+                Ordenar
+                <select
+                  className="border-none bg-transparent py-2 font-semibold text-foreground"
+                  value={sort}
+                  onChange={(e) => setSort(e.target.value)}
+                >
+                  <option value="popular">Más popular</option>
+                  <option value="new">Más nuevo</option>
+                  <option value="price">Precio: menor a mayor</option>
+                </select>
+              </label>
+            </div>
+          </div>
+          <div className="container-app mt-9">
+            <CourseGrid courses={list} />
+          </div>
+        </section>
+        <ScrollMarquee variant="pill" text="Diseño · Branding · Ilustración · Motion ·" />
+        <section className="bg-mustard py-16 md:py-24">
+          <div className="container-app steps-layout">
+            <div className="steps-intro">
+              <FadeUp y={12}>
+                <p className="eyebrow">02 — A tu manera</p>
+              </FadeUp>
+              <Lines
+                className="section-title mt-4"
+                lines={["El proceso es tuyo.", "El primer paso, también."]}
+              />
+              <motion.span
+                className="mt-8 hidden md:inline-block"
+                animate={{ y: [0, 10, 0] }}
+                transition={{ duration: 2.4, repeat: Infinity, ease: "easeInOut" }}
+              >
+                <ArrowDown className="size-14" />
+              </motion.span>
+            </div>
+            <div className="steps-list">
+              {STEPS.map(([n, t, d], i) => (
+                <FadeUp key={n} delay={0.05} y={60}>
+                  {/* En ordenador las tarjetas se quedan fijas y se apilan una sobre otra. */}
+                  <article className="step-card" style={{ ["--i" as string]: i }}>
+                    <span className="font-display text-7xl leading-none">{n}</span>
+                    <div>
+                      <h3 className="text-3xl">{t}</h3>
+                      <p className="mt-3 max-w-sm text-sm leading-relaxed text-muted-foreground">
+                        {d}
+                      </p>
+                    </div>
+                  </article>
+                </FadeUp>
               ))}
             </div>
-          </Reveal>
-        </div>
-      </section>
-      <section className="container-app py-16 md:py-20">
-        <Reveal>
-          <p className="eyebrow text-muted-foreground">03 — De creativo a creativo</p>
-          <div className="mt-5 grid items-center gap-12 md:grid-cols-2">
-            <div className="polaroid mx-auto w-[75%]">
-              <img
-                src={teacherImage("Laura Martínez")}
-                alt="Ilustración de Laura Martínez"
-                loading="lazy"
-                width={768}
-                height={1024}
-                className="aspect-[4/4.4] w-full object-cover"
-              />
-              <p className="eyebrow mt-4">Estudio creativo</p>
-            </div>
-            <div>
-              <h2 className="section-title">
-                Aprende de quienes
-                <br />
-                <em>no dejan de crear.</em>
-              </h2>
-              <p className="mt-6 text-sm leading-relaxed text-muted-foreground">
-                Una academia impulsada por Laura Martínez, donde la práctica y la mirada personal
-                van primero. Nuestros cursos reúnen cuatro especialidades para descubrir tu camino.
-              </p>
-              <div className="mt-7 divide-y">
-                {TEACHERS.filter((t) => t.name !== "Laura Martínez").map((t) => (
-                  <div key={t.name} className="flex items-center gap-3 py-3">
+          </div>
+        </section>
+        <section className="container-app py-16 md:py-20">
+          <div>
+            <FadeUp y={12}>
+              <p className="eyebrow text-muted-foreground">03 — De creativo a creativo</p>
+            </FadeUp>
+            <div className="mt-5 grid items-center gap-12 md:grid-cols-2">
+              <Parallax offset={50} rotate={3} className="polaroid mx-auto w-[75%]">
+                <div className="aspect-[4/4.4] overflow-hidden">
+                  <ScrollZoom className="size-full" from={1.35}>
                     <img
-                      src={t.image}
-                      alt={`Ilustración de ${t.name}`}
+                      src={teacherImage("Laura Martínez")}
+                      alt="Ilustración de Laura Martínez"
                       loading="lazy"
                       width={768}
                       height={1024}
-                      className="size-12 rounded-full object-cover"
+                      className="size-full object-cover"
                     />
-                    <div className="min-w-0">
-                      <span className="font-display text-xl">{t.name}</span>
-                      <p className="eyebrow text-muted-foreground">{t.specialty}</p>
-                    </div>
-                  </div>
-                ))}
+                  </ScrollZoom>
+                </div>
+                <p className="eyebrow mt-4">Estudio creativo</p>
+              </Parallax>
+              <div>
+                <Lines
+                  className="section-title"
+                  lines={["Aprende de quienes", <em key="em">no dejan de crear.</em>]}
+                />
+                <FadeUp delay={0.15} className="mt-6 text-sm leading-relaxed text-muted-foreground">
+                  Una academia impulsada por Laura Martínez, donde la práctica y la mirada personal
+                  van primero. Nuestros cursos reúnen cuatro especialidades para descubrir tu
+                  camino.
+                </FadeUp>
+                <div className="mt-7 divide-y">
+                  {TEACHERS.filter((t) => t.name !== "Laura Martínez").map((t, i) => (
+                    <FadeUp
+                      key={t.name}
+                      y={16}
+                      delay={0.2 + i * 0.08}
+                      className="flex items-center gap-3 py-3"
+                    >
+                      <img
+                        src={t.image}
+                        alt={`Ilustración de ${t.name}`}
+                        loading="lazy"
+                        width={768}
+                        height={1024}
+                        className="size-12 rounded-full object-cover"
+                      />
+                      <div className="min-w-0">
+                        <span className="font-display text-xl">{t.name}</span>
+                        <p className="eyebrow text-muted-foreground">{t.specialty}</p>
+                      </div>
+                    </FadeUp>
+                  ))}
+                </div>
               </div>
-              <p className="mt-4 text-xs text-muted-foreground"></p>
             </div>
           </div>
-        </Reveal>
-      </section>
-      <section className="bg-primary py-16 text-primary-foreground [&_.text-muted-foreground]:text-primary-foreground/60">
-        <div className="container-app">
-          <p className="eyebrow text-muted-foreground">04 — Ideas que se convierten en proyectos</p>
-          <h2 className="section-title mt-4">Lo dicen quienes crean.</h2>
-          <div className="mt-10 grid gap-8 md:grid-cols-3">
-            {TESTIMONIALS.map((t, i) => (
-              <Reveal key={t.name}>
-                <figure className="border-t border-primary-foreground/25 pt-6">
-                  <div className="flex gap-1 text-foreground">
-                    {Array.from({ length: 5 }, (_, j) => (
-                      <Star key={j} className="size-3 fill-foreground" />
-                    ))}
-                  </div>
-                  <Quote className="mt-6 size-6 text-foreground" />
-                  <blockquote className="mt-3 font-display text-2xl leading-snug">
-                    {t.text}
-                  </blockquote>
-                  <figcaption className="mt-6 flex items-center gap-3 text-sm">
-                    <img
-                      src={[lucia, javier, carmen][i]}
-                      alt={`Retrato de ${t.name}`}
-                      loading="lazy"
-                      width={816}
-                      height={816}
-                      className="size-12 rounded-full object-cover"
-                    />
-                    <div>
-                      <b>{t.name}</b>
-                      <p className="eyebrow mt-1 text-muted-foreground">{COURSES[i]?.title}</p>
+        </section>
+        {/* Los testimonios entran como una tarjeta y se abren hasta ocupar todo el ancho. */}
+        <GrowSection
+          bgClassName="bg-primary"
+          className="py-16 text-primary-foreground [&_.text-muted-foreground]:text-primary-foreground/60"
+        >
+          <div className="container-app">
+            <FadeUp y={12}>
+              <p className="eyebrow text-muted-foreground">
+                04 — Ideas que se convierten en proyectos
+              </p>
+            </FadeUp>
+            <Lines className="section-title mt-4" lines={["Lo dicen quienes crean."]} />
+            <div className="mt-10 grid gap-8 md:grid-cols-3">
+              {TESTIMONIALS.map((t, i) => (
+                <FadeUp key={t.name} delay={i * 0.15}>
+                  <figure className="border-t border-primary-foreground/25 pt-6">
+                    <div className="flex gap-1 text-foreground">
+                      {Array.from({ length: 5 }, (_, j) => (
+                        <Star key={j} className="size-3 fill-foreground" />
+                      ))}
                     </div>
-                  </figcaption>
-                </figure>
-              </Reveal>
-            ))}
+                    <Quote className="mt-6 size-6 text-foreground" />
+                    <blockquote className="mt-3 font-display text-2xl leading-snug">
+                      {t.text}
+                    </blockquote>
+                    <figcaption className="mt-6 flex items-center gap-3 text-sm">
+                      <img
+                        src={[lucia, javier, carmen][i]}
+                        alt={`Retrato de ${t.name}`}
+                        loading="lazy"
+                        width={816}
+                        height={816}
+                        className="size-12 rounded-full object-cover"
+                      />
+                      <div>
+                        <b>{t.name}</b>
+                        <p className="eyebrow mt-1 text-muted-foreground">{COURSES[i]?.title}</p>
+                      </div>
+                    </figcaption>
+                  </figure>
+                </FadeUp>
+              ))}
+            </div>
           </div>
-        </div>
-      </section>
-      <section className="bg-accent py-16 text-accent-foreground md:py-20">
-        <div className="container-app flex flex-col justify-between gap-8 md:flex-row md:items-center">
-          <div>
-            <p className="eyebrow">Tu próxima idea empieza aquí</p>
-            <h2 className="section-title mt-4">
-              ¿Lista para
-              <br />
-              <em>dar el salto?</em>
-            </h2>
+        </GrowSection>
+        <section ref={cta} className="cta-stage">
+          <div className="container-app relative z-[1] flex flex-col items-center text-center">
+            <FadeUp y={20}>
+              <span className="cta-icon" aria-hidden="true">
+                <Asterisk className="size-7" />
+              </span>
+            </FadeUp>
+            <p className="eyebrow mt-7">Tu próxima idea empieza aquí</p>
+            <Lines
+              className="section-title mt-4"
+              lines={["¿Lista para", <em key="em">dar el salto?</em>]}
+            />
+            <FadeUp delay={0.25} y={20} className="mt-8 flex flex-wrap justify-center gap-3">
+              <Button asChild variant="accent" className="h-12 rounded-full px-6 font-semibold">
+                <a href="#catalogo">
+                  Encuentra tu curso <ArrowUpRight />
+                </a>
+              </Button>
+              <Button asChild variant="outline" className="h-12 rounded-full px-6">
+                <Link to="/login">Crear mi cuenta</Link>
+              </Button>
+            </FadeUp>
           </div>
-          <Button asChild variant="default" className="h-14 rounded-full px-8">
-            <a href="#catalogo">
-              Encuentra tu curso <ArrowUpRight />
-            </a>
-          </Button>
-        </div>
-      </section>
-    </PageShell>
+          {/* La palabra gigante sube desde detrás del pie de página. */}
+          <motion.p className="cta-wordmark" style={{ y: wordY }} aria-hidden="true">
+            creativa<span>.</span>
+          </motion.p>
+        </section>
+      </PageShell>
+    </MotionConfig>
   );
 }
+
+// En español, toLocaleString no separa los miles de los números de 4 cifras (2500).
+const formatStudents = (n: number) => {
+  const v = Math.round(n);
+  return `+${v >= 1000 ? `${Math.floor(v / 1000)}.${String(v % 1000).padStart(3, "0")}` : v}`;
+};
+const formatInt = (n: number) => String(Math.round(n));
+const formatRating = (n: number) =>
+  `${n.toLocaleString("es-ES", { minimumFractionDigits: 1, maximumFractionDigits: 1 })} ★`;
+
+const STEPS = [
+  ["01", "Encuentra tu chispa", "Elige la disciplina y el proyecto que despiertan tu curiosidad."],
+  [
+    "02",
+    "Hazlo a tu ritmo",
+    "Lecciones, ejercicios y recursos. Vuelve a ellos cuando lo necesites.",
+  ],
+  ["03", "Crea algo tuyo", "Completa tu proyecto y consigue tu certificado de finalización."],
+] as const;
