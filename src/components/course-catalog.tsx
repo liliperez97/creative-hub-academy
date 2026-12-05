@@ -6,6 +6,7 @@ import { motion } from "motion/react";
 import { ArrowUpRight, Star } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { courseHours, eur, type Course } from "@/lib/data";
+import { coverEffect } from "@/lib/cover-effects";
 import { coverVideo } from "@/lib/cover-videos";
 import { easeOut } from "./motion-kit";
 
@@ -47,6 +48,7 @@ function CourseCard({ course }: { course: Course }) {
   };
   // Vídeo del objeto girando: se reproduce desde el principio al pasar el ratón por la tarjeta.
   const video = coverVideo(course.slug);
+  const fx = coverEffect(course.slug);
   const videoRef = useRef<HTMLVideoElement>(null);
   const playVideo = () => {
     const v = videoRef.current;
@@ -63,7 +65,7 @@ function CourseCard({ course }: { course: Course }) {
   } as const;
   return (
     <article
-      className="course-card group"
+      className={`course-card group${fx?.flash ? " has-flash" : ""}`}
       onPointerEnter={video ? playVideo : undefined}
       onPointerLeave={video ? stopVideo : undefined}
     >
@@ -77,6 +79,16 @@ function CourseCard({ course }: { course: Course }) {
             height={1024}
             className="course-portrait-image"
           />
+          {fx?.flash && (
+            <span
+              className="course-fx-flash"
+              aria-hidden="true"
+              style={{
+                ["--fx-x" as string]: `${fx.flash.x}%`,
+                ["--fx-y" as string]: `${fx.flash.y}%`,
+              }}
+            />
+          )}
           {video && (
             <video
               ref={videoRef}

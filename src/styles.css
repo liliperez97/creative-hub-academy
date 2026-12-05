@@ -1003,3 +1003,54 @@ h1.hero-mega {
 .course-card:hover .course-media-video {
   opacity: 1;
 }
+
+/* Flash de cámara: al pasar el ratón, la cámara «dispara» una vez. */
+.course-fx-flash {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  opacity: 0;
+  background:
+    radial-gradient(
+      circle at var(--fx-x) var(--fx-y),
+      rgb(255 255 255 / 1) 0%,
+      rgb(255 255 255 / 0.9) 6%,
+      rgb(255 250 235 / 0.55) 20%,
+      transparent 55%
+    ),
+    rgb(255 255 255 / 0.35);
+}
+@media (hover: hover) and (prefers-reduced-motion: no-preference) {
+  .has-flash:hover .course-fx-flash {
+    animation: camera-flash 0.9s ease-out 0.25s both;
+  }
+  .has-flash:hover .course-portrait-image {
+    animation: camera-click 0.9s ease-out 0.25s both;
+  }
+}
+@keyframes camera-flash {
+  0% {
+    opacity: 0;
+  }
+  8% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+  }
+}
+/* Al disparar, la cámara da un pequeño respingo. */
+@keyframes camera-click {
+  0% {
+    transform: scale(1.045);
+  }
+  6% {
+    transform: scale(1.03) translateY(0.6%);
+  }
+  18% {
+    transform: scale(1.05);
+  }
+  100% {
+    transform: scale(1.045);
+  }
+}
