@@ -737,6 +737,8 @@ h1.hero-mega {
 /* Static editorial artwork keeps the title and imagery separate. */
 .hero-stage {
   position: relative;
+  /* El contenido baja con el scroll (parallax): se recorta aquí para no pisar la franja de cifras. */
+  overflow: clip;
 }
 /* Course cards: clean image + body */
 .course-card {
