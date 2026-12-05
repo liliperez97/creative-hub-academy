@@ -4,15 +4,7 @@ import { MotionConfig, motion, useScroll, useTransform } from "motion/react";
 import { ArrowUpRight, ArrowDown, Asterisk, Star, Quote } from "lucide-react";
 import { PageShell } from "@/components/site";
 import { CourseGrid, CourseSheetPresence } from "@/components/course-catalog";
-import {
-  CountUp,
-  FadeUp,
-  Lines,
-  Parallax,
-  ScrollMarquee,
-  ScrollWords,
-  easeOut,
-} from "@/components/motion-kit";
+import { CountUp, FadeUp, Lines, Parallax, ScrollMarquee, easeOut } from "@/components/motion-kit";
 import { Button } from "@/components/ui/button";
 import { CATEGORIES, COURSES, TESTIMONIALS, type Category } from "@/lib/data";
 import { useCatalog, meta, catalogOptions } from "@/lib/academy";
@@ -97,16 +89,6 @@ function Home() {
               lines={[
                 <>
                   <span className="hero-academia">Academia</span>{" "}
-                  {/* Píldora con una portada, entre las palabras del titular. */}
-                  <motion.span
-                    className="hero-pill"
-                    aria-hidden="true"
-                    initial={{ clipPath: "inset(0 50% 0 50% round 999px)" }}
-                    animate={{ clipPath: "inset(0 0% 0 0% round 999px)" }}
-                    transition={{ duration: 1, ease: easeOut, delay: 0.6 }}
-                  >
-                    <img src={pillCover} alt="" width={768} height={1024} />
-                  </motion.span>{" "}
                   <span className="hero-creative">
                     creativa<span className="hero-period">.</span>
                   </span>
@@ -164,21 +146,6 @@ function Home() {
             </div>
           </div>
         </div>
-        <section className="container-app py-20 md:py-28">
-          <FadeUp y={12}>
-            <p className="eyebrow text-muted-foreground">Nuestra forma de aprender</p>
-          </FadeUp>
-          <ScrollWords
-            className="manifesto mt-6"
-            tokens={[
-              "Aquí no vienes a ver vídeos.",
-              { image: manifestoCovers[0] },
-              "Vienes a terminar algo tuyo que puedas enseñar: una marca,",
-              { image: manifestoCovers[1] },
-              "un personaje, un logo que se mueve.",
-            ]}
-          />
-        </section>
         <section id="catalogo" className="scroll-mt-8 py-16 md:py-20">
           <div className="container-app">
             <div className="flex flex-col justify-between gap-5 md:flex-row md:items-end">
@@ -404,14 +371,6 @@ const formatStudents = (n: number) => {
 const formatInt = (n: number) => String(Math.round(n));
 const formatRating = (n: number) =>
   `${n.toLocaleString("es-ES", { minimumFractionDigits: 1, maximumFractionDigits: 1 })} ★`;
-
-// Portadas que se cuelan entre las palabras del titular y del manifiesto.
-const coverOf = (slug: string) => COURSES.find((c) => c.slug === slug)?.cover ?? COURSES[0]!.cover;
-const pillCover = coverOf("ilustracion-digital-en-procreate");
-const manifestoCovers = [
-  coverOf("identidad-de-marca-desde-cero"),
-  coverOf("logo-animado"),
-] as const;
 
 const STEPS = [
   ["01", "Encuentra tu chispa", "Elige la disciplina y el proyecto que despiertan tu curiosidad."],
