@@ -1,18 +1,9 @@
 // Catálogo en cuadrícula. Al pulsar un curso, su portada crece hasta la pantalla completa con la
 // ficha, sin cambiar de página. La página /cursos/$slug sigue
 // existiendo para los enlaces directos, los emails y los buscadores.
-import { useEffect, useRef, type MouseEvent, type PointerEvent } from "react";
+import { useEffect, useRef, type MouseEvent } from "react";
 import { Link } from "@tanstack/react-router";
-import {
-  AnimatePresence,
-  motion,
-  useMotionTemplate,
-  useMotionValue,
-  useReducedMotion,
-  useScroll,
-  useSpring,
-  useTransform,
-} from "motion/react";
+import { AnimatePresence, motion } from "motion/react";
 import { ArrowUpRight, Check, Clock, Layers, Star, X } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { categoryLabel, courseHours, eur, lessonCount, type Course } from "@/lib/data";
@@ -56,52 +47,6 @@ export function CourseGrid({
   );
 }
 
-/**
- * Movimiento de la portada de una tarjeta:
- * - al hacer scroll, la imagen se desplaza dentro del marco (parallax);
- * - con el ratón encima, la tarjeta se inclina hacia el cursor y un brillo lo sigue.
- * Sin ratón (pantallas táctiles) solo hay parallax, y con «reducir movimiento», nada.
- */
-function useMediaMotion() {
-  const ref = useRef<HTMLAnchorElement>(null);
-  const reduce = useReducedMotion();
-  const { scrollYProgress } = useScroll({ target: ref, offset: ["start end", "end start"] });
-  const y = useTransform(scrollYProgress, [0, 1], ["-9%", "9%"]);
-
-  const spring = { stiffness: 180, damping: 18, mass: 0.6 };
-  const rotateX = useSpring(0, spring);
-  const rotateY = useSpring(0, spring);
-  const gx = useMotionValue(50);
-  const gy = useMotionValue(50);
-  const glareOpacity = useSpring(0, spring);
-  const glare = useMotionTemplate`radial-gradient(circle at ${gx}% ${gy}%, rgb(255 255 255 / ${glareOpacity}) 0%, transparent 55%)`;
-
-  const onPointerMove = (e: PointerEvent) => {
-    if (reduce || e.pointerType !== "mouse") return;
-    const r = e.currentTarget.getBoundingClientRect();
-    const px = (e.clientX - r.left) / r.width;
-    const py = (e.clientY - r.top) / r.height;
-    rotateY.set((px - 0.5) * 10);
-    rotateX.set((0.5 - py) * 8);
-    gx.set(px * 100);
-    gy.set(py * 100);
-    glareOpacity.set(0.45);
-  };
-  const reset = () => {
-    rotateX.set(0);
-    rotateY.set(0);
-    glareOpacity.set(0);
-  };
-  return {
-    ref,
-    onPointerMove,
-    reset,
-    glare,
-    tilt: reduce ? {} : { rotateX, rotateY, transformPerspective: 900 },
-    parallax: reduce ? {} : { y },
-  };
-}
-
 function CourseCard({ course, onOpen }: { course: Course; onOpen: (slug: string) => void }) {
   const open = (e: MouseEvent) => {
     if (!plainClick(e)) return;
@@ -109,41 +54,24 @@ function CourseCard({ course, onOpen }: { course: Course; onOpen: (slug: string)
     onOpen(course.slug);
   };
   const link = { to: "/cursos/$slug", params: { slug: course.slug }, onClick: open } as const;
-  const media = useMediaMotion();
   return (
     <article className="course-card group">
-      <motion.div
-        className="course-media-tilt"
-        style={media.tilt}
-        onPointerMove={media.onPointerMove}
-        onPointerLeave={media.reset}
-        onClickCapture={media.reset}
-      >
-        <Link {...link} ref={media.ref} className="course-media" aria-label={course.title}>
-          <motion.div
-            layoutId={`course-media-${course.slug}`}
-            className="course-media-morph"
-            style={{ borderRadius: 18 }}
-          >
-            {/* Más alta que el marco: se desplaza más despacio que la página (parallax). */}
-            <motion.div className="course-media-parallax" style={media.parallax}>
-              <img
-                src={course.cover}
-                alt=""
-                loading="lazy"
-                width={768}
-                height={1024}
-                className="course-portrait-image"
-              />
-            </motion.div>
-            <motion.span
-              className="course-media-glare"
-              style={{ background: media.glare }}
-              aria-hidden="true"
-            />
-          </motion.div>
-        </Link>
-      </motion.div>
+      <Link {...link} className="course-media" aria-label={course.title}>
+        <motion.div
+          layoutId={`course-media-${course.slug}`}
+          className="course-media-morph"
+          style={{ borderRadius: 18 }}
+        >
+          <img
+            src={course.cover}
+            alt=""
+            loading="lazy"
+            width={768}
+            height={1024}
+            className="course-portrait-image"
+          />
+        </motion.div>
+      </Link>
       <div className="course-body">
         <span className="inline-flex items-center gap-1 text-xs text-muted-foreground">
           <Star className="size-3 fill-accent text-accent" />
