@@ -6,6 +6,7 @@ import { motion } from "motion/react";
 import { ArrowUpRight, Star } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { courseHours, eur, type Course } from "@/lib/data";
+import { coverVideo } from "@/lib/cover-videos";
 import { easeOut } from "./motion-kit";
 
 /** Catálogo en cuadrícula. Las tarjetas entran escalonadas al hacer scroll. */
@@ -44,6 +45,16 @@ function CourseCard({ course }: { course: Course }) {
     if (media.current) media.current.style.viewTransitionName = "course-cover";
     if (title.current) title.current.style.viewTransitionName = "course-title";
   };
+  // Vídeo del objeto girando: se reproduce desde el principio al pasar el ratón por la tarjeta.
+  const video = coverVideo(course.slug);
+  const videoRef = useRef<HTMLVideoElement>(null);
+  const playVideo = () => {
+    const v = videoRef.current;
+    if (!v || window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    v.currentTime = 0;
+    void v.play().catch(() => {});
+  };
+  const stopVideo = () => videoRef.current?.pause();
   const link = {
     to: "/cursos/$slug",
     params: { slug: course.slug },
@@ -51,7 +62,11 @@ function CourseCard({ course }: { course: Course }) {
     onClick: markForTransition,
   } as const;
   return (
-    <article className="course-card group">
+    <article
+      className="course-card group"
+      onPointerEnter={video ? playVideo : undefined}
+      onPointerLeave={video ? stopVideo : undefined}
+    >
       <Link {...link} className="course-media" aria-label={course.title}>
         <span ref={media} className="course-media-frame">
           <img
@@ -62,6 +77,18 @@ function CourseCard({ course }: { course: Course }) {
             height={1024}
             className="course-portrait-image"
           />
+          {video && (
+            <video
+              ref={videoRef}
+              src={video}
+              className="course-media-video"
+              muted
+              loop
+              playsInline
+              preload="none"
+              aria-hidden="true"
+            />
+          )}
         </span>
       </Link>
       <div className="course-body">
