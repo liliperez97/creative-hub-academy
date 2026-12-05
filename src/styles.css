@@ -929,9 +929,7 @@ h1.hero-mega {
 .step-card {
   display: flex;
   flex-direction: column;
-  justify-content: space-between;
-  gap: 40px;
-  min-height: 240px;
+  gap: 18px;
   padding: 28px;
   border-radius: 28px;
   background: var(--background);
@@ -948,14 +946,12 @@ h1.hero-mega {
     align-self: start;
   }
   .steps-list {
-    gap: 28vh;
-    padding-bottom: 6vh;
+    gap: 24px;
   }
   .step-card {
     position: sticky;
     top: calc(120px + var(--i, 0) * 28px);
-    min-height: 320px;
-    padding: 40px;
+    padding: 36px 40px;
   }
 }
 
