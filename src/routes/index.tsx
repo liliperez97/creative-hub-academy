@@ -1,9 +1,9 @@
-import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
-import { useCallback, useRef, useState } from "react";
+import { createFileRoute, Link } from "@tanstack/react-router";
+import { useRef, useState } from "react";
 import { MotionConfig, motion, useScroll, useTransform } from "motion/react";
 import { ArrowUpRight, ArrowDown, Asterisk, Star, Quote } from "lucide-react";
 import { PageShell } from "@/components/site";
-import { CourseGrid, CourseSheetPresence } from "@/components/course-catalog";
+import { CourseGrid } from "@/components/course-catalog";
 import { CountUp, FadeUp, Lines, Parallax, ScrollMarquee, easeOut } from "@/components/motion-kit";
 import { Button } from "@/components/ui/button";
 import { CATEGORIES, COURSES, TESTIMONIALS, type Category } from "@/lib/data";
@@ -13,9 +13,6 @@ import lucia from "@/assets/student-lucia.jpg";
 import javier from "@/assets/student-javier.jpg";
 import carmen from "@/assets/student-carmen.jpg";
 export const Route = createFileRoute("/")({
-  // ?curso=<slug>: la ficha de ese curso abierta a pantalla completa (se puede compartir).
-  validateSearch: (search: Record<string, unknown>): { curso?: string } =>
-    typeof search["curso"] === "string" && search["curso"] ? { curso: search["curso"] } : {},
   loader: ({ context }) => context.queryClient.ensureQueryData(catalogOptions),
   head: () =>
     meta(
@@ -28,25 +25,6 @@ function Home() {
   const [cat, setCat] = useState<Category | "all">("all");
   const [sort, setSort] = useState("popular");
   const { data: courses = COURSES } = useCatalog();
-  const { curso } = Route.useSearch();
-  const navigate = useNavigate({ from: "/" });
-  // Si la ficha se abrió desde aquí, «Volver» deshace ese paso del historial (y el botón
-  // Atrás del navegador también la cierra). Si se llegó con el enlace, solo se quita ?curso.
-  const openedHere = useRef(false);
-  const openCourse = useCallback(
-    (slug: string) => {
-      openedHere.current = true;
-      void navigate({ search: { curso: slug }, resetScroll: false });
-    },
-    [navigate],
-  );
-  const closeCourse = useCallback(() => {
-    if (openedHere.current) {
-      openedHere.current = false;
-      window.history.back();
-    } else void navigate({ search: {}, resetScroll: false, replace: true });
-  }, [navigate]);
-  const openCourseData = courses.find((c) => c.slug === curso && c.status === "publicado");
   const hero = useRef<HTMLElement>(null);
   const { scrollYProgress: heroProgress } = useScroll({
     target: hero,
@@ -194,7 +172,7 @@ function Home() {
             </div>
           </div>
           <div className="container-app mt-9">
-            <CourseGrid courses={list} onOpen={openCourse} />
+            <CourseGrid courses={list} />
           </div>
         </section>
         <ScrollMarquee variant="pill" text="Diseño · Branding · Ilustración · Motion ·" />
@@ -358,7 +336,6 @@ function Home() {
           </motion.p>
         </section>
       </PageShell>
-      <CourseSheetPresence course={openCourseData} onClose={closeCourse} />
     </MotionConfig>
   );
 }
