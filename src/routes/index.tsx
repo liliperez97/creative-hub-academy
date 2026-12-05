@@ -4,7 +4,16 @@ import { MotionConfig, motion, useScroll, useTransform } from "motion/react";
 import { ArrowUpRight, ArrowDown, Asterisk, Star, Quote } from "lucide-react";
 import { PageShell } from "@/components/site";
 import { CourseGrid } from "@/components/course-catalog";
-import { CountUp, FadeUp, Lines, Parallax, ScrollMarquee, easeOut } from "@/components/motion-kit";
+import {
+  CountUp,
+  FadeUp,
+  GrowSection,
+  Lines,
+  Parallax,
+  ScrollMarquee,
+  ScrollZoom,
+  easeOut,
+} from "@/components/motion-kit";
 import { Button } from "@/components/ui/button";
 import { CATEGORIES, COURSES, TESTIMONIALS, type Category } from "@/lib/data";
 import { useCatalog, meta, catalogOptions } from "@/lib/academy";
@@ -219,14 +228,18 @@ function Home() {
             </FadeUp>
             <div className="mt-5 grid items-center gap-12 md:grid-cols-2">
               <Parallax offset={50} rotate={3} className="polaroid mx-auto w-[75%]">
-                <img
-                  src={teacherImage("Laura Martínez")}
-                  alt="Ilustración de Laura Martínez"
-                  loading="lazy"
-                  width={768}
-                  height={1024}
-                  className="aspect-[4/4.4] w-full object-cover"
-                />
+                <div className="aspect-[4/4.4] overflow-hidden">
+                  <ScrollZoom className="size-full" from={1.35}>
+                    <img
+                      src={teacherImage("Laura Martínez")}
+                      alt="Ilustración de Laura Martínez"
+                      loading="lazy"
+                      width={768}
+                      height={1024}
+                      className="size-full object-cover"
+                    />
+                  </ScrollZoom>
+                </div>
                 <p className="eyebrow mt-4">Estudio creativo</p>
               </Parallax>
               <div>
@@ -266,7 +279,11 @@ function Home() {
             </div>
           </div>
         </section>
-        <section className="bg-primary py-16 text-primary-foreground [&_.text-muted-foreground]:text-primary-foreground/60">
+        {/* Los testimonios entran como una tarjeta y se abren hasta ocupar todo el ancho. */}
+        <GrowSection
+          bgClassName="bg-primary"
+          className="py-16 text-primary-foreground [&_.text-muted-foreground]:text-primary-foreground/60"
+        >
           <div className="container-app">
             <FadeUp y={12}>
               <p className="eyebrow text-muted-foreground">
@@ -306,7 +323,7 @@ function Home() {
               ))}
             </div>
           </div>
-        </section>
+        </GrowSection>
         <section ref={cta} className="cta-stage">
           <div className="container-app relative z-[1] flex flex-col items-center text-center">
             <FadeUp y={20}>

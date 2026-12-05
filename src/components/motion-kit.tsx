@@ -168,3 +168,65 @@ export function ScrollMarquee({
     </div>
   );
 }
+
+/**
+ * Zoom al hacer scroll: el contenido entra un poco ampliado y se aleja hasta su tamaño
+ * mientras sube hasta el centro de la pantalla. Va dentro de un marco con overflow oculto.
+ */
+export function ScrollZoom({
+  children,
+  className,
+  from = 1.25,
+}: {
+  children: ReactNode;
+  className?: string;
+  from?: number;
+}) {
+  const ref = useRef<HTMLDivElement>(null);
+  const reduce = useReducedMotion();
+  const { scrollYProgress } = useScroll({ target: ref, offset: ["start end", "center center"] });
+  const scale = useTransform(scrollYProgress, [0, 1], [from, 1]);
+  return (
+    <motion.div ref={ref} className={className} style={reduce ? {} : { scale }}>
+      {children}
+    </motion.div>
+  );
+}
+
+/**
+ * Bloque que crece al hacer scroll: el fondo entra como una tarjeta con márgenes y esquinas
+ * redondeadas y se abre hasta ocupar todo el ancho. Solo se recorta el fondo, nunca el texto.
+ */
+export function GrowSection({
+  children,
+  className,
+  bgClassName,
+  inset = 6,
+  radius = 40,
+}: {
+  children: ReactNode;
+  className?: string;
+  /** Clases del fondo que crece (color, etc.). */
+  bgClassName?: string;
+  /** Margen lateral inicial, en % del ancho. */
+  inset?: number;
+  radius?: number;
+}) {
+  const ref = useRef<HTMLElement>(null);
+  const reduce = useReducedMotion();
+  const { scrollYProgress } = useScroll({ target: ref, offset: ["start end", "start 0.2"] });
+  const clipPath = useTransform(scrollYProgress, (p) => {
+    const k = 1 - Math.min(Math.max(p, 0), 1);
+    return `inset(0 ${(inset * k).toFixed(2)}% round ${(radius * k).toFixed(1)}px)`;
+  });
+  return (
+    <section ref={ref} className={`relative isolate ${className ?? ""}`}>
+      <motion.div
+        aria-hidden="true"
+        className={`absolute inset-0 -z-10 ${bgClassName ?? ""}`}
+        style={reduce ? {} : { clipPath }}
+      />
+      {children}
+    </section>
+  );
+}

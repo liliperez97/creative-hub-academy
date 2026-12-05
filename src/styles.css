@@ -880,6 +880,10 @@ h1.hero-mega {
   overflow: hidden;
   border-radius: inherit;
 }
+.course-media-zoom {
+  position: absolute;
+  inset: 0;
+}
 
 /* ── De la tarjeta a la página del curso (View Transitions) ──────────── */
 ::view-transition-group(course-cover),

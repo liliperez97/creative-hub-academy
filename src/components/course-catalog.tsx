@@ -8,7 +8,7 @@ import { Button } from "@/components/ui/button";
 import { courseHours, eur, type Course } from "@/lib/data";
 import { coverEffect } from "@/lib/cover-effects";
 import { coverVideo } from "@/lib/cover-videos";
-import { easeOut } from "./motion-kit";
+import { ScrollZoom, easeOut } from "./motion-kit";
 
 /** Catálogo en cuadrícula. Las tarjetas entran escalonadas al hacer scroll. */
 export function CourseGrid({ courses }: { courses: Course[] }) {
@@ -71,36 +71,39 @@ function CourseCard({ course }: { course: Course }) {
     >
       <Link {...link} className="course-media" aria-label={course.title}>
         <span ref={media} className="course-media-frame">
-          <img
-            src={course.cover}
-            alt=""
-            loading="lazy"
-            width={768}
-            height={1024}
-            className="course-portrait-image"
-          />
-          {fx?.flash && (
-            <span
-              className="course-fx-flash"
-              aria-hidden="true"
-              style={{
-                ["--fx-x" as string]: `${fx.flash.x}%`,
-                ["--fx-y" as string]: `${fx.flash.y}%`,
-              }}
+          {/* Al entrar en pantalla, la portada se aleja hasta su tamaño. */}
+          <ScrollZoom className="course-media-zoom">
+            <img
+              src={course.cover}
+              alt=""
+              loading="lazy"
+              width={768}
+              height={1024}
+              className="course-portrait-image"
             />
-          )}
-          {video && (
-            <video
-              ref={videoRef}
-              src={video}
-              className="course-media-video"
-              muted
-              loop
-              playsInline
-              preload="none"
-              aria-hidden="true"
-            />
-          )}
+            {fx?.flash && (
+              <span
+                className="course-fx-flash"
+                aria-hidden="true"
+                style={{
+                  ["--fx-x" as string]: `${fx.flash.x}%`,
+                  ["--fx-y" as string]: `${fx.flash.y}%`,
+                }}
+              />
+            )}
+            {video && (
+              <video
+                ref={videoRef}
+                src={video}
+                className="course-media-video"
+                muted
+                loop
+                playsInline
+                preload="none"
+                aria-hidden="true"
+              />
+            )}
+          </ScrollZoom>
         </span>
       </Link>
       <div className="course-body">
