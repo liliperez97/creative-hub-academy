@@ -8,6 +8,7 @@ import {
   useReducedMotion,
   useScroll,
   useTransform,
+  type MotionValue,
 } from "motion/react";
 
 export const easeOut = [0.22, 1, 0.36, 1] as const;
@@ -136,13 +137,85 @@ export function Parallax({
   );
 }
 
+/** Una palabra (o una imagen en píldora) dentro de un texto que se colorea con el scroll. */
+export type ScrollToken = string | { image: string };
+
+/**
+ * Texto grande que pasa de gris a tinta palabra a palabra mientras se hace scroll por él.
+ * Las imágenes van en píldoras, en línea con las palabras.
+ */
+export function ScrollWords({ tokens, className }: { tokens: ScrollToken[]; className?: string }) {
+  const ref = useRef<HTMLParagraphElement>(null);
+  const { scrollYProgress } = useScroll({ target: ref, offset: ["start 85%", "end 50%"] });
+  const units = tokens.flatMap<ScrollToken>((t) =>
+    typeof t === "string" ? t.split(" ").filter(Boolean) : [t],
+  );
+  return (
+    <p ref={ref} className={className}>
+      {units.map((u, i) => (
+        <ScrollWord
+          key={i}
+          progress={scrollYProgress}
+          from={i / units.length}
+          to={(i + 1) / units.length}
+        >
+          {typeof u === "string" ? (
+            u
+          ) : (
+            <span className="scroll-pill">
+              <img src={u.image} alt="" loading="lazy" width={768} height={1024} />
+            </span>
+          )}
+        </ScrollWord>
+      ))}
+    </p>
+  );
+}
+
+function ScrollWord({
+  progress,
+  from,
+  to,
+  children,
+}: {
+  progress: MotionValue<number>;
+  from: number;
+  to: number;
+  children: ReactNode;
+}) {
+  const reduce = useReducedMotion();
+  const opacity = useTransform(progress, [from, to], [0.16, 1]);
+  return (
+    <>
+      <motion.span style={{ opacity: reduce ? 1 : opacity }}>{children}</motion.span>{" "}
+    </>
+  );
+}
+
 /** Franja de texto grande que se desliza en horizontal al hacer scroll. */
-export function ScrollMarquee({ text, className }: { text: string; className?: string }) {
+export function ScrollMarquee({
+  text,
+  className,
+  variant = "outline",
+}: {
+  text: string;
+  className?: string;
+  /** outline: a todo el ancho, alternando relleno y contorno. pill: dentro de una cápsula amarilla. */
+  variant?: "outline" | "pill";
+}) {
   const ref = useRef<HTMLDivElement>(null);
   const { scrollYProgress } = useScroll({ target: ref, offset: ["start end", "end start"] });
-  const x = useTransform(scrollYProgress, [0, 1], ["0%", "-35%"]);
+  const x = useTransform(
+    scrollYProgress,
+    [0, 1],
+    variant === "pill" ? ["10%", "-45%"] : ["0%", "-35%"],
+  );
   return (
-    <div ref={ref} className={`scroll-marquee ${className ?? ""}`} aria-hidden="true">
+    <div
+      ref={ref}
+      className={`${variant === "pill" ? "pill-marquee" : "scroll-marquee"} ${className ?? ""}`}
+      aria-hidden="true"
+    >
       <motion.div style={{ x }} className="scroll-marquee-row">
         {Array.from({ length: 4 }, (_, i) => (
           <span key={i}>{text}</span>

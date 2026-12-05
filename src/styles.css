@@ -858,184 +858,28 @@ h1.hero-mega {
   -webkit-text-stroke: 1px var(--foreground);
 }
 
-/* ── Catálogo: galería de láminas en la pared ───────────────────────── */
-.stories {
-  --wall: oklch(0.948 0.004 90);
-  --story-w: 268px;
-  --story-gap: clamp(28px, 4vw, 56px);
-  background: var(--wall);
-  padding-block: clamp(40px, 6vw, 72px) 28px;
-}
-.stories-track {
-  display: flex;
-  gap: var(--story-gap);
-  overflow-x: auto;
-  scroll-snap-type: x mandatory;
-  scroll-padding-inline: max(16px, calc((100vw - 1280px) / 2 + 32px));
-  /* Aire abajo e izquierda para que no se corte la sombra larga de las láminas. */
-  padding: 16px max(16px, calc((100vw - 1280px) / 2 + 32px)) 56px;
-  scrollbar-width: none;
-  cursor: grab;
-  user-select: none;
-}
-.stories-track::-webkit-scrollbar {
-  display: none;
-}
-.stories-track.is-dragging {
-  cursor: grabbing;
-  scroll-snap-type: none;
-}
-.story-card {
-  position: relative;
-  flex: 0 0 var(--story-w);
-  aspect-ratio: 3 / 4.1;
-  display: flex;
-  flex-direction: column;
-  border-radius: 4px;
-  background: oklch(0.995 0 0);
-  text-align: center;
-  scroll-snap-align: start;
-  outline: none;
-  /* Luz desde arriba a la derecha: la sombra cae larga hacia abajo a la izquierda. */
-  box-shadow:
-    -22px 34px 44px -26px rgb(0 0 0 / 0.32),
-    -6px 10px 16px -10px rgb(0 0 0 / 0.12),
-    0 1px 2px rgb(0 0 0 / 0.05);
-  transition:
-    transform 0.6s cubic-bezier(0.22, 1, 0.36, 1),
-    box-shadow 0.6s cubic-bezier(0.22, 1, 0.36, 1);
-}
-.story-head {
-  position: relative;
-  z-index: 1;
-  display: flex;
-  flex-direction: column;
-  gap: 4px;
-  padding: 26px 18px 0;
-}
-.story-title {
-  font-family: var(--font-sans);
-  font-size: 21px;
-  font-weight: 400;
-  line-height: 1.15;
-  letter-spacing: -0.01em;
-  color: var(--foreground);
-}
-.story-teacher {
-  font-size: 12px;
-  color: var(--muted-foreground);
-}
-.story-media {
-  position: relative;
-  flex: 1;
-  margin-top: -36px;
-  overflow: hidden;
-  border-radius: 0 0 4px 4px;
-  /* La imagen nace del papel: arriba se funde con el blanco de la lámina. */
-  mask-image: linear-gradient(to bottom, transparent 0%, #000 34%);
-}
-.story-media img {
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
-  object-position: center 70%;
-  pointer-events: none;
-  transition: transform 0.9s cubic-bezier(0.22, 1, 0.36, 1);
-}
-.story-avatar {
-  position: absolute;
-  left: 18px;
-  bottom: 18px;
-  z-index: 1;
-  width: 34px;
-  height: 34px;
-  border-radius: 999px;
-  object-fit: cover;
-  box-shadow: 0 0 0 2px oklch(0.995 0 0);
-}
-.story-price {
-  position: absolute;
-  right: 16px;
-  bottom: 22px;
-  z-index: 1;
-  padding: 3px 10px;
-  border-radius: 999px;
-  background: color-mix(in oklab, oklch(0.995 0 0) 85%, transparent);
-  backdrop-filter: blur(8px);
-  font-size: 12px;
-  font-weight: 600;
-  opacity: 0;
-  transform: translateY(6px);
-  transition:
-    opacity 0.4s,
-    transform 0.4s;
-}
-@media (hover: hover) and (pointer: fine) {
-  .story-card:hover,
-  .story-card:focus-visible {
-    transform: translateY(-10px);
-    box-shadow:
-      -30px 48px 54px -28px rgb(0 0 0 / 0.36),
-      -8px 14px 20px -12px rgb(0 0 0 / 0.14),
-      0 1px 2px rgb(0 0 0 / 0.05);
-  }
-  .story-card:hover .story-media img,
-  .story-card:focus-visible .story-media img {
-    transform: scale(1.05);
-  }
-  .story-card:hover .story-price,
-  .story-card:focus-visible .story-price {
-    opacity: 1;
-    transform: none;
-  }
-}
-@media (hover: none), (pointer: coarse) {
-  .story-price {
-    opacity: 1;
-    transform: none;
-  }
-}
-.story-card:focus-visible {
-  outline: 2px solid var(--ring);
-  outline-offset: 4px;
-}
-.stories-bar {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  justify-content: space-between;
-  gap: 20px;
-  max-width: 1280px;
+/* ── Catálogo en cuadrícula ──────────────────────────────────────────── */
+.course-grid {
+  display: grid;
+  gap: 40px;
+  max-width: 1120px;
   margin-inline: auto;
-  padding: 0 max(16px, 32px);
 }
-.stories-mark {
-  width: 26px;
-  height: 26px;
-  border-radius: 6px;
-  background: linear-gradient(135deg, var(--accent), oklch(0.78 0.12 300));
+@media (min-width: 640px) {
+  .course-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
 }
-.stories-progress {
-  position: relative;
-  width: clamp(80px, 16vw, 200px);
-  height: 2px;
-  background: color-mix(in oklab, var(--foreground) 12%, transparent);
-  overflow: hidden;
+@media (min-width: 1024px) {
+  .course-grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    column-gap: 56px;
+  }
 }
-.stories-progress span {
+.course-media-morph {
   position: absolute;
   inset: 0;
-  background: var(--foreground);
-  transform-origin: left;
-  transition: transform 0.3s;
-}
-@media (max-width: 640px) {
-  .stories {
-    --story-w: 72vw;
-  }
-  .story-title {
-    font-size: 20px;
-  }
+  overflow: hidden;
 }
 
 /* ── Ficha del curso a pantalla completa ─────────────────────────────── */
@@ -1205,4 +1049,148 @@ h1.hero-mega {
 ::view-transition-old(root),
 ::view-transition-new(root) {
   animation-duration: 0.45s;
+}
+
+/* ── Portada al hacer scroll ──────────────────────────────────────────── */
+/* Píldora con imagen dentro del titular. */
+.hero-pill {
+  display: inline-block;
+  width: 1.7em;
+  height: 0.78em;
+  vertical-align: -0.06em;
+  overflow: hidden;
+  border-radius: 999px;
+  background: var(--secondary);
+}
+.hero-pill img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+@media (max-width: 767px) {
+  .hero-pill {
+    width: 1.25em;
+    height: 0.72em;
+  }
+}
+
+/* Manifiesto: palabras que se colorean al hacer scroll. */
+.manifesto {
+  max-width: 22ch;
+  font-family: var(--font-display);
+  font-size: clamp(36px, 6.2vw, 84px);
+  line-height: 1.08;
+  letter-spacing: -0.01em;
+}
+@media (max-width: 640px) {
+  .manifesto {
+    max-width: none;
+  }
+}
+.scroll-pill {
+  display: inline-block;
+  width: 1.6em;
+  height: 0.8em;
+  vertical-align: -0.08em;
+  overflow: hidden;
+  border-radius: 999px;
+}
+.scroll-pill img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+/* Franja dentro de una cápsula amarilla. */
+.pill-marquee {
+  width: min(1180px, calc(100% - 32px));
+  margin: 8px auto clamp(40px, 6vw, 72px);
+  overflow: hidden;
+  border-radius: 999px;
+  background: var(--accent);
+  color: var(--accent-foreground);
+  padding-block: 0.12em;
+}
+.pill-marquee .scroll-marquee-row {
+  font-size: clamp(44px, 8.5vw, 124px);
+}
+.pill-marquee .scroll-marquee-row span:nth-child(even) {
+  color: inherit;
+  -webkit-text-stroke: 0;
+  font-style: italic;
+}
+
+/* Pasos: título fijo a la izquierda y tarjetas que se apilan a la derecha. */
+.steps-layout {
+  display: grid;
+  gap: 40px;
+}
+.steps-list {
+  display: grid;
+  gap: 16px;
+}
+.step-card {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 40px;
+  min-height: 240px;
+  padding: 28px;
+  border-radius: 28px;
+  background: var(--background);
+  box-shadow: 0 18px 40px -24px rgb(0 0 0 / 0.35);
+}
+@media (min-width: 768px) {
+  .steps-layout {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1.1fr);
+    gap: 56px;
+  }
+  .steps-intro {
+    position: sticky;
+    top: 120px;
+    align-self: start;
+  }
+  .steps-list {
+    gap: 28vh;
+    padding-bottom: 6vh;
+  }
+  .step-card {
+    position: sticky;
+    top: calc(120px + var(--i, 0) * 28px);
+    min-height: 320px;
+    padding: 40px;
+  }
+}
+
+/* Cierre: icono, pregunta y la palabra gigante que asoma por abajo. */
+.cta-stage {
+  position: relative;
+  overflow: hidden;
+  padding-top: clamp(72px, 10vw, 128px);
+  background: var(--background);
+}
+.cta-icon {
+  display: inline-grid;
+  place-items: center;
+  width: 64px;
+  height: 64px;
+  border-radius: 20px;
+  background: var(--accent);
+  color: var(--accent-foreground);
+  box-shadow: var(--shadow-accent, 0 14px 30px -12px rgb(0 0 0 / 0.3));
+}
+.cta-wordmark {
+  margin-top: clamp(24px, 4vw, 48px);
+  margin-bottom: -0.2em;
+  text-align: center;
+  font-family: var(--font-display);
+  font-style: italic;
+  font-size: clamp(96px, 25vw, 400px);
+  line-height: 0.9;
+  letter-spacing: -0.03em;
+  color: var(--foreground);
+  white-space: nowrap;
+}
+.cta-wordmark span {
+  color: var(--accent);
 }

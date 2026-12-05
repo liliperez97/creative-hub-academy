@@ -1,10 +1,10 @@
-// Catálogo como galería de láminas colgadas en una pared: un carrusel horizontal que se arrastra,
-// y cada curso se abre a pantalla completa con su ficha, sin cambiar de página. La página /cursos/$slug sigue
+// Catálogo en cuadrícula. Al pulsar un curso, su portada crece hasta la pantalla completa con la
+// ficha, sin cambiar de página. La página /cursos/$slug sigue
 // existiendo para los enlaces directos, los emails y los buscadores.
-import { useEffect, useRef, useState, type PointerEvent } from "react";
+import { useEffect, useRef, type MouseEvent } from "react";
 import { Link } from "@tanstack/react-router";
-import { AnimatePresence, motion, useInView } from "motion/react";
-import { ArrowLeft, ArrowRight, ArrowUpRight, Check, Clock, Layers, Star, X } from "lucide-react";
+import { AnimatePresence, motion } from "motion/react";
+import { ArrowUpRight, Check, Clock, Layers, Star, X } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { categoryLabel, courseHours, eur, lessonCount, type Course } from "@/lib/data";
 import { teacherImage } from "@/lib/teachers";
@@ -13,180 +13,87 @@ import { easeOut } from "./motion-kit";
 
 const two = (n: number) => String(n).padStart(2, "0");
 
-export function CoursePanels({
+/** Un clic normal abre la ficha; con Cmd/Ctrl, rueda o clic derecho el enlace funciona como siempre. */
+const plainClick = (e: MouseEvent) =>
+  e.button === 0 && !e.metaKey && !e.ctrlKey && !e.shiftKey && !e.altKey;
+
+/** Catálogo en cuadrícula. Las tarjetas entran escalonadas al hacer scroll. */
+export function CourseGrid({
   courses,
   onOpen,
 }: {
   courses: Course[];
   onOpen: (slug: string) => void;
 }) {
-  const track = useRef<HTMLDivElement>(null);
-  const inView = useInView(track, { once: true, margin: "0px 0px -15% 0px" });
-  const drag = useRef({ active: false, moved: false, x: 0, left: 0 });
-  const [progress, setProgress] = useState(0);
-  const [current, setCurrent] = useState(1);
-  const [edges, setEdges] = useState({ start: true, end: false });
-
-  const measure = () => {
-    const el = track.current;
-    if (!el) return;
-    const max = el.scrollWidth - el.clientWidth;
-    setProgress(max > 0 ? el.scrollLeft / max : 1);
-    setEdges({ start: el.scrollLeft < 4, end: el.scrollLeft > max - 4 });
-    const [a, b] = Array.from(el.children) as HTMLElement[];
-    const step = a && b ? b.offsetLeft - a.offsetLeft : 1;
-    setCurrent(Math.min(courses.length, Math.round(el.scrollLeft / step) + 1));
-  };
-  useEffect(() => {
-    track.current?.scrollTo({ left: 0 });
-    measure();
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [courses.length, courses[0]?.id]);
-
-  const scrollByPage = (dir: 1 | -1) =>
-    track.current?.scrollBy({ left: dir * track.current.clientWidth * 0.75, behavior: "smooth" });
-
-  // Arrastrar con el ratón (con el dedo o el trackpad ya se desplaza solo).
-  const onPointerDown = (e: PointerEvent) => {
-    if (e.pointerType !== "mouse" || !track.current) return;
-    drag.current = { active: true, moved: false, x: e.clientX, left: track.current.scrollLeft };
-  };
-  const onPointerMove = (e: PointerEvent) => {
-    const d = drag.current;
-    if (!d.active || !track.current) return;
-    const dx = e.clientX - d.x;
-    if (!d.moved && Math.abs(dx) > 6) {
-      d.moved = true;
-      track.current.classList.add("is-dragging");
-    }
-    if (d.moved) track.current.scrollLeft = d.left - dx;
-  };
-  const endDrag = () => {
-    drag.current.active = false;
-    track.current?.classList.remove("is-dragging");
-  };
-
   if (!courses.length)
     return (
       <p className="py-16 text-center text-muted-foreground">No hay cursos en esta categoría.</p>
     );
-
   return (
-    <div className="stories">
-      <motion.div
-        ref={track}
-        layoutScroll
-        className="stories-track"
-        onScroll={measure}
-        onPointerDown={onPointerDown}
-        onPointerMove={onPointerMove}
-        onPointerUp={endDrag}
-        onPointerLeave={endDrag}
-        onClickCapture={(e) => {
-          // Un arrastre no debe abrir el curso que queda debajo del ratón.
-          if (drag.current.moved) {
-            e.preventDefault();
-            e.stopPropagation();
-            drag.current.moved = false;
-          }
-        }}
-        initial="hidden"
-        // Con animate (y no whileInView) los paneles que llegan después, al cambiar de
-        // categoría o al cargar el catálogo, también entran animados.
-        animate={inView ? "shown" : "hidden"}
-        transition={{ staggerChildren: 0.07 }}
-      >
-        {courses.map((c) => {
-          const avatar = teacherImage(c.teacher);
-          return (
-            <motion.button
-              key={c.id}
-              type="button"
-              className="story-card"
-              onClick={() => onOpen(c.slug)}
-              aria-label={`${c.title}, con ${c.teacher}. Ver la ficha del curso`}
-              variants={{
-                hidden: { opacity: 0, y: 50, rotate: -1.5 },
-                shown: { opacity: 1, y: 0, rotate: 0 },
-              }}
-              transition={{ duration: 1, ease: easeOut }}
-            >
-              <span className="story-head">
-                <span className="story-title">{c.title}</span>
-                <span className="story-teacher">{c.teacher}</span>
-              </span>
-              <motion.div
-                layoutId={`course-media-${c.slug}`}
-                className="story-media"
-                style={{ borderRadius: 0 }}
-              >
-                <img
-                  src={c.cover}
-                  alt=""
-                  draggable={false}
-                  loading="lazy"
-                  width={768}
-                  height={1024}
-                />
-              </motion.div>
-              {avatar && (
-                <img
-                  src={avatar}
-                  alt=""
-                  draggable={false}
-                  loading="lazy"
-                  width={768}
-                  height={1024}
-                  className="story-avatar"
-                />
-              )}
-              <span className="story-price">{eur(c.price)}</span>
-            </motion.button>
-          );
-        })}
-      </motion.div>
-      <div className="stories-bar">
-        <div className="flex items-center gap-4">
-          <span className="stories-mark" aria-hidden="true" />
-          <div>
-            <p className="font-display text-2xl leading-none">Cursos</p>
-            <p className="mt-1 text-xs text-muted-foreground">
-              Diseño, Branding, Ilustración, Motion
-            </p>
+    <div className="course-grid">
+      {courses.map((c, i) => (
+        <motion.div
+          key={c.id}
+          initial={{ opacity: 0, y: 60 }}
+          whileInView={{ opacity: 1, y: 0 }}
+          viewport={{ once: true, margin: "0px 0px -8% 0px" }}
+          // En cada fila de tres, cada tarjeta llega un poco después que la anterior.
+          transition={{ duration: 0.9, ease: easeOut, delay: (i % 3) * 0.12 }}
+        >
+          <CourseCard course={c} onOpen={onOpen} />
+        </motion.div>
+      ))}
+    </div>
+  );
+}
+
+function CourseCard({ course, onOpen }: { course: Course; onOpen: (slug: string) => void }) {
+  const open = (e: MouseEvent) => {
+    if (!plainClick(e)) return;
+    e.preventDefault();
+    onOpen(course.slug);
+  };
+  const link = { to: "/cursos/$slug", params: { slug: course.slug }, onClick: open } as const;
+  return (
+    <article className="course-card group">
+      <Link {...link} className="course-media" aria-label={course.title}>
+        <motion.div
+          layoutId={`course-media-${course.slug}`}
+          className="course-media-morph"
+          style={{ borderRadius: 18 }}
+        >
+          <img
+            src={course.cover}
+            alt=""
+            loading="lazy"
+            width={768}
+            height={1024}
+            className="course-portrait-image"
+          />
+        </motion.div>
+      </Link>
+      <div className="course-body">
+        <span className="inline-flex items-center gap-1 text-xs text-muted-foreground">
+          <Star className="size-3 fill-accent text-accent" />
+          {course.rating ?? 4.8} · {course.modules.length} módulos · {courseHours(course)}
+        </span>
+        <h3 className="course-body-title">
+          <Link {...link}>{course.title}</Link>
+        </h3>
+        <p className="course-portrait-description text-muted-foreground">{course.tagline}</p>
+        <div className="mt-4 flex items-center justify-between gap-3">
+          <div className="min-w-0">
+            <p className="truncate text-xs text-muted-foreground">Con {course.teacher}</p>
+            <p className="mt-0.5 font-semibold">{eur(course.price)}</p>
           </div>
-        </div>
-        <div className="flex items-center gap-4">
-          <span className="font-mono text-xs text-muted-foreground">
-            {two(current)} / {two(courses.length)}
-          </span>
-          <span className="stories-progress" aria-hidden="true">
-            <span style={{ transform: `scaleX(${Math.max(0.06, progress)})` }} />
-          </span>
-          <span className="flex gap-1">
-            <Button
-              variant="outline"
-              size="icon"
-              className="rounded-full bg-transparent"
-              aria-label="Cursos anteriores"
-              disabled={edges.start}
-              onClick={() => scrollByPage(-1)}
-            >
-              <ArrowLeft />
-            </Button>
-            <Button
-              variant="outline"
-              size="icon"
-              className="rounded-full bg-transparent"
-              aria-label="Más cursos"
-              disabled={edges.end}
-              onClick={() => scrollByPage(1)}
-            >
-              <ArrowRight />
-            </Button>
-          </span>
+          <Button asChild variant="accent" className="course-pill rounded-full">
+            <Link {...link}>
+              Ver curso <ArrowUpRight />
+            </Link>
+          </Button>
         </div>
       </div>
-    </div>
+    </article>
   );
 }
 

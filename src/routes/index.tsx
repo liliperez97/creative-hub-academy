@@ -1,10 +1,18 @@
-import { createFileRoute, useNavigate } from "@tanstack/react-router";
+import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
 import { useCallback, useRef, useState } from "react";
 import { MotionConfig, motion, useScroll, useTransform } from "motion/react";
-import { ArrowUpRight, ArrowDown, Star, Quote } from "lucide-react";
+import { ArrowUpRight, ArrowDown, Asterisk, Star, Quote } from "lucide-react";
 import { PageShell } from "@/components/site";
-import { CoursePanels, CourseSheetPresence } from "@/components/course-panels";
-import { CountUp, FadeUp, Lines, Parallax, ScrollMarquee, easeOut } from "@/components/motion-kit";
+import { CourseGrid, CourseSheetPresence } from "@/components/course-catalog";
+import {
+  CountUp,
+  FadeUp,
+  Lines,
+  Parallax,
+  ScrollMarquee,
+  ScrollWords,
+  easeOut,
+} from "@/components/motion-kit";
 import { Button } from "@/components/ui/button";
 import { CATEGORIES, COURSES, TESTIMONIALS, type Category } from "@/lib/data";
 import { useCatalog, meta, catalogOptions } from "@/lib/academy";
@@ -53,6 +61,12 @@ function Home() {
     offset: ["start start", "end start"],
   });
   const heroY = useTransform(heroProgress, [0, 1], [0, 120]);
+  const cta = useRef<HTMLElement>(null);
+  const { scrollYProgress: ctaProgress } = useScroll({
+    target: cta,
+    offset: ["start end", "end end"],
+  });
+  const wordY = useTransform(ctaProgress, [0, 1], ["55%", "8%"]);
   const heroOpacity = useTransform(heroProgress, [0, 0.9], [1, 0]);
   const list = courses
     .filter((c) => c.status === "publicado" && (cat === "all" || cat === c.category))
@@ -83,6 +97,16 @@ function Home() {
               lines={[
                 <>
                   <span className="hero-academia">Academia</span>{" "}
+                  {/* Píldora con una portada, entre las palabras del titular. */}
+                  <motion.span
+                    className="hero-pill"
+                    aria-hidden="true"
+                    initial={{ clipPath: "inset(0 50% 0 50% round 999px)" }}
+                    animate={{ clipPath: "inset(0 0% 0 0% round 999px)" }}
+                    transition={{ duration: 1, ease: easeOut, delay: 0.6 }}
+                  >
+                    <img src={pillCover} alt="" width={768} height={1024} />
+                  </motion.span>{" "}
                   <span className="hero-creative">
                     creativa<span className="hero-period">.</span>
                   </span>
@@ -134,12 +158,27 @@ function Home() {
               <CountUp
                 to={4.8}
                 format={formatRating}
-                className="text-3xl font-extrabold tabular-nums"
+                className="whitespace-nowrap text-3xl font-extrabold tabular-nums"
               />
               <p className="eyebrow mt-1 text-muted-foreground">Valoración media</p>
             </div>
           </div>
         </div>
+        <section className="container-app py-20 md:py-28">
+          <FadeUp y={12}>
+            <p className="eyebrow text-muted-foreground">Nuestra forma de aprender</p>
+          </FadeUp>
+          <ScrollWords
+            className="manifesto mt-6"
+            tokens={[
+              "Aquí no vienes a ver vídeos.",
+              { image: manifestoCovers[0] },
+              "Vienes a terminar algo tuyo que puedas enseñar: una marca,",
+              { image: manifestoCovers[1] },
+              "un personaje, un logo que se mueve.",
+            ]}
+          />
+        </section>
         <section id="catalogo" className="scroll-mt-8 py-16 md:py-20">
           <div className="container-app">
             <div className="flex flex-col justify-between gap-5 md:flex-row md:items-end">
@@ -187,55 +226,44 @@ function Home() {
               </label>
             </div>
           </div>
-          <div className="mt-9">
-            <CoursePanels courses={list} onOpen={openCourse} />
+          <div className="container-app mt-9">
+            <CourseGrid courses={list} onOpen={openCourse} />
           </div>
         </section>
-        <ScrollMarquee text="Diseño · Branding · Ilustración · Motion ·" />
-        <section className="bg-mustard py-16 md:py-20">
-          <div className="container-app">
-            <div>
+        <ScrollMarquee variant="pill" text="Diseño · Branding · Ilustración · Motion ·" />
+        <section className="bg-mustard py-16 md:py-24">
+          <div className="container-app steps-layout">
+            <div className="steps-intro">
               <FadeUp y={12}>
                 <p className="eyebrow">02 — A tu manera</p>
               </FadeUp>
-              <div className="mt-4 flex items-start justify-between gap-5">
-                <Lines
-                  className="section-title"
-                  lines={["El proceso es tuyo.", "El primer paso, también."]}
-                />
-                <motion.span
-                  className="hidden md:block"
-                  animate={{ y: [0, 10, 0] }}
-                  transition={{ duration: 2.4, repeat: Infinity, ease: "easeInOut" }}
-                >
-                  <ArrowDown className="size-14" />
-                </motion.span>
-              </div>
-              <div className="mt-12 grid gap-8 md:grid-cols-3">
-                {[
-                  [
-                    "01",
-                    "Encuentra tu chispa",
-                    "Elige la disciplina y el proyecto que despiertan tu curiosidad.",
-                  ],
-                  [
-                    "02",
-                    "Hazlo a tu ritmo",
-                    "Lecciones, ejercicios y recursos. Vuelve a ellos cuando lo necesites.",
-                  ],
-                  [
-                    "03",
-                    "Crea algo tuyo",
-                    "Completa tu proyecto y consigue tu certificado de finalización.",
-                  ],
-                ].map(([n, t, d], i) => (
-                  <FadeUp key={n} delay={i * 0.15} className="border-t border-foreground/30 pt-5">
-                    <span className="font-display text-6xl">{n}</span>
-                    <h3 className="mt-5 text-3xl">{t}</h3>
-                    <p className="mt-3 max-w-xs text-sm leading-relaxed">{d}</p>
-                  </FadeUp>
-                ))}
-              </div>
+              <Lines
+                className="section-title mt-4"
+                lines={["El proceso es tuyo.", "El primer paso, también."]}
+              />
+              <motion.span
+                className="mt-8 hidden md:inline-block"
+                animate={{ y: [0, 10, 0] }}
+                transition={{ duration: 2.4, repeat: Infinity, ease: "easeInOut" }}
+              >
+                <ArrowDown className="size-14" />
+              </motion.span>
+            </div>
+            <div className="steps-list">
+              {STEPS.map(([n, t, d], i) => (
+                <FadeUp key={n} delay={0.05} y={60}>
+                  {/* En ordenador las tarjetas se quedan fijas y se apilan una sobre otra. */}
+                  <article className="step-card" style={{ ["--i" as string]: i }}>
+                    <span className="font-display text-7xl leading-none">{n}</span>
+                    <div>
+                      <h3 className="text-3xl">{t}</h3>
+                      <p className="mt-3 max-w-sm text-sm leading-relaxed text-muted-foreground">
+                        {d}
+                      </p>
+                    </div>
+                  </article>
+                </FadeUp>
+              ))}
             </div>
           </div>
         </section>
@@ -334,23 +362,33 @@ function Home() {
             </div>
           </div>
         </section>
-        <section className="bg-accent py-16 text-accent-foreground md:py-20">
-          <div className="container-app flex flex-col justify-between gap-8 md:flex-row md:items-center">
-            <div>
-              <p className="eyebrow">Tu próxima idea empieza aquí</p>
-              <Lines
-                className="section-title mt-4"
-                lines={["¿Lista para", <em key="em">dar el salto?</em>]}
-              />
-            </div>
-            <FadeUp delay={0.3} y={20}>
-              <Button asChild variant="default" className="h-14 rounded-full px-8">
+        <section ref={cta} className="cta-stage">
+          <div className="container-app relative z-[1] flex flex-col items-center text-center">
+            <FadeUp y={20}>
+              <span className="cta-icon" aria-hidden="true">
+                <Asterisk className="size-7" />
+              </span>
+            </FadeUp>
+            <p className="eyebrow mt-7">Tu próxima idea empieza aquí</p>
+            <Lines
+              className="section-title mt-4"
+              lines={["¿Lista para", <em key="em">dar el salto?</em>]}
+            />
+            <FadeUp delay={0.25} y={20} className="mt-8 flex flex-wrap justify-center gap-3">
+              <Button asChild variant="accent" className="h-12 rounded-full px-6 font-semibold">
                 <a href="#catalogo">
                   Encuentra tu curso <ArrowUpRight />
                 </a>
               </Button>
+              <Button asChild variant="outline" className="h-12 rounded-full px-6">
+                <Link to="/login">Crear mi cuenta</Link>
+              </Button>
             </FadeUp>
           </div>
+          {/* La palabra gigante sube desde detrás del pie de página. */}
+          <motion.p className="cta-wordmark" style={{ y: wordY }} aria-hidden="true">
+            creativa<span>.</span>
+          </motion.p>
         </section>
       </PageShell>
       <CourseSheetPresence course={openCourseData} onClose={closeCourse} />
@@ -366,3 +404,21 @@ const formatStudents = (n: number) => {
 const formatInt = (n: number) => String(Math.round(n));
 const formatRating = (n: number) =>
   `${n.toLocaleString("es-ES", { minimumFractionDigits: 1, maximumFractionDigits: 1 })} ★`;
+
+// Portadas que se cuelan entre las palabras del titular y del manifiesto.
+const coverOf = (slug: string) => COURSES.find((c) => c.slug === slug)?.cover ?? COURSES[0]!.cover;
+const pillCover = coverOf("ilustracion-digital-en-procreate");
+const manifestoCovers = [
+  coverOf("identidad-de-marca-desde-cero"),
+  coverOf("logo-animado"),
+] as const;
+
+const STEPS = [
+  ["01", "Encuentra tu chispa", "Elige la disciplina y el proyecto que despiertan tu curiosidad."],
+  [
+    "02",
+    "Hazlo a tu ritmo",
+    "Lecciones, ejercicios y recursos. Vuelve a ellos cuando lo necesites.",
+  ],
+  ["03", "Crea algo tuyo", "Completa tu proyecto y consigue tu certificado de finalización."],
+] as const;
