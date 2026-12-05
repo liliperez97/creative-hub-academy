@@ -1,5 +1,5 @@
-// Catálogo en paneles verticales: un carrusel horizontal que se arrastra, y cada curso se abre
-// a pantalla completa con su ficha, sin cambiar de página. La página /cursos/$slug sigue
+// Catálogo como galería de láminas colgadas en una pared: un carrusel horizontal que se arrastra,
+// y cada curso se abre a pantalla completa con su ficha, sin cambiar de página. La página /cursos/$slug sigue
 // existiendo para los enlaces directos, los emails y los buscadores.
 import { useEffect, useRef, useState, type PointerEvent } from "react";
 import { Link } from "@tanstack/react-router";
@@ -33,8 +33,8 @@ export function CoursePanels({
     const max = el.scrollWidth - el.clientWidth;
     setProgress(max > 0 ? el.scrollLeft / max : 1);
     setEdges({ start: el.scrollLeft < 4, end: el.scrollLeft > max - 4 });
-    const first = el.firstElementChild as HTMLElement | null;
-    const step = first ? first.offsetWidth + 12 : 1;
+    const [a, b] = Array.from(el.children) as HTMLElement[];
+    const step = a && b ? b.offsetLeft - a.offsetLeft : 1;
     setCurrent(Math.min(courses.length, Math.round(el.scrollLeft / step) + 1));
   };
   useEffect(() => {
@@ -72,11 +72,11 @@ export function CoursePanels({
     );
 
   return (
-    <div className="panels">
+    <div className="stories">
       <motion.div
         ref={track}
         layoutScroll
-        className="panels-track"
+        className="stories-track"
         onScroll={measure}
         onPointerDown={onPointerDown}
         onPointerMove={onPointerMove}
@@ -96,79 +96,95 @@ export function CoursePanels({
         animate={inView ? "shown" : "hidden"}
         transition={{ staggerChildren: 0.07 }}
       >
-        {courses.map((c, i) => (
-          <motion.button
-            key={c.id}
-            type="button"
-            className="course-panel"
-            onClick={() => onOpen(c.slug)}
-            aria-label={`${c.title}. Ver la ficha del curso`}
-            variants={{
-              hidden: { opacity: 0, x: 80, y: 30 },
-              shown: { opacity: 1, x: 0, y: 0 },
-            }}
-            transition={{ duration: 0.9, ease: easeOut }}
-          >
-            <motion.div
-              layoutId={`course-media-${c.slug}`}
-              className="course-panel-media"
-              style={{ borderRadius: 18 }}
+        {courses.map((c) => {
+          const avatar = teacherImage(c.teacher);
+          return (
+            <motion.button
+              key={c.id}
+              type="button"
+              className="story-card"
+              onClick={() => onOpen(c.slug)}
+              aria-label={`${c.title}, con ${c.teacher}. Ver la ficha del curso`}
+              variants={{
+                hidden: { opacity: 0, y: 50, rotate: -1.5 },
+                shown: { opacity: 1, y: 0, rotate: 0 },
+              }}
+              transition={{ duration: 1, ease: easeOut }}
             >
-              <img
-                src={c.cover}
-                alt=""
-                draggable={false}
-                loading="lazy"
-                width={768}
-                height={1024}
-              />
-            </motion.div>
-            <span className="course-panel-index">{two(i + 1)}</span>
-            <span className="course-panel-body">
-              <span className="eyebrow">{categoryLabel(c.category)}</span>
-              <span className="course-panel-title">{c.title}</span>
-              <span className="course-panel-more">
-                {/* Un solo hijo: así la fila se pliega entera a 0 y no deja hueco. */}
-                <span className="course-panel-more-inner">
-                  <span className="course-panel-tagline">{c.tagline}</span>
-                  <span className="course-panel-cta">
-                    {eur(c.price)} <span aria-hidden="true">·</span> Ver curso <ArrowUpRight />
-                  </span>
-                </span>
+              <span className="story-head">
+                <span className="story-title">{c.title}</span>
+                <span className="story-teacher">{c.teacher}</span>
               </span>
-            </span>
-          </motion.button>
-        ))}
+              <motion.div
+                layoutId={`course-media-${c.slug}`}
+                className="story-media"
+                style={{ borderRadius: 0 }}
+              >
+                <img
+                  src={c.cover}
+                  alt=""
+                  draggable={false}
+                  loading="lazy"
+                  width={768}
+                  height={1024}
+                />
+              </motion.div>
+              {avatar && (
+                <img
+                  src={avatar}
+                  alt=""
+                  draggable={false}
+                  loading="lazy"
+                  width={768}
+                  height={1024}
+                  className="story-avatar"
+                />
+              )}
+              <span className="story-price">{eur(c.price)}</span>
+            </motion.button>
+          );
+        })}
       </motion.div>
-      <div className="panels-bar">
-        <span className="font-mono text-xs">
-          {two(current)} / {two(courses.length)}
-        </span>
-        <span className="panels-progress" aria-hidden="true">
-          <span style={{ transform: `scaleX(${Math.max(0.04, progress)})` }} />
-        </span>
-        <span className="flex gap-1">
-          <Button
-            variant="outline"
-            size="icon"
-            className="rounded-full"
-            aria-label="Cursos anteriores"
-            disabled={edges.start}
-            onClick={() => scrollByPage(-1)}
-          >
-            <ArrowLeft />
-          </Button>
-          <Button
-            variant="outline"
-            size="icon"
-            className="rounded-full"
-            aria-label="Más cursos"
-            disabled={edges.end}
-            onClick={() => scrollByPage(1)}
-          >
-            <ArrowRight />
-          </Button>
-        </span>
+      <div className="stories-bar">
+        <div className="flex items-center gap-4">
+          <span className="stories-mark" aria-hidden="true" />
+          <div>
+            <p className="font-display text-2xl leading-none">Cursos</p>
+            <p className="mt-1 text-xs text-muted-foreground">
+              Diseño, Branding, Ilustración, Motion
+            </p>
+          </div>
+        </div>
+        <div className="flex items-center gap-4">
+          <span className="font-mono text-xs text-muted-foreground">
+            {two(current)} / {two(courses.length)}
+          </span>
+          <span className="stories-progress" aria-hidden="true">
+            <span style={{ transform: `scaleX(${Math.max(0.06, progress)})` }} />
+          </span>
+          <span className="flex gap-1">
+            <Button
+              variant="outline"
+              size="icon"
+              className="rounded-full bg-transparent"
+              aria-label="Cursos anteriores"
+              disabled={edges.start}
+              onClick={() => scrollByPage(-1)}
+            >
+              <ArrowLeft />
+            </Button>
+            <Button
+              variant="outline"
+              size="icon"
+              className="rounded-full bg-transparent"
+              aria-label="Más cursos"
+              disabled={edges.end}
+              onClick={() => scrollByPage(1)}
+            >
+              <ArrowRight />
+            </Button>
+          </span>
+        </div>
       </div>
     </div>
   );

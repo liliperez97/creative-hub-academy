@@ -858,155 +858,171 @@ h1.hero-mega {
   -webkit-text-stroke: 1px var(--foreground);
 }
 
-/* ── Catálogo en paneles ─────────────────────────────────────────────── */
-.panels {
-  --panel-h: clamp(420px, 68vh, 600px);
-  --panel-w: 232px;
-  --panel-open: 400px;
+/* ── Catálogo: galería de láminas en la pared ───────────────────────── */
+.stories {
+  --wall: oklch(0.948 0.004 90);
+  --story-w: 268px;
+  --story-gap: clamp(28px, 4vw, 56px);
+  background: var(--wall);
+  padding-block: clamp(40px, 6vw, 72px) 28px;
 }
-.panels-track {
+.stories-track {
   display: flex;
-  gap: 12px;
+  gap: var(--story-gap);
   overflow-x: auto;
   scroll-snap-type: x mandatory;
   scroll-padding-inline: max(16px, calc((100vw - 1280px) / 2 + 32px));
-  padding: 8px max(16px, calc((100vw - 1280px) / 2 + 32px)) 20px;
+  /* Aire abajo e izquierda para que no se corte la sombra larga de las láminas. */
+  padding: 16px max(16px, calc((100vw - 1280px) / 2 + 32px)) 56px;
   scrollbar-width: none;
   cursor: grab;
   user-select: none;
 }
-.panels-track::-webkit-scrollbar {
+.stories-track::-webkit-scrollbar {
   display: none;
 }
-.panels-track.is-dragging {
+.stories-track.is-dragging {
   cursor: grabbing;
   scroll-snap-type: none;
 }
-.course-panel {
+.story-card {
   position: relative;
-  flex: 0 0 var(--panel-w);
-  height: var(--panel-h);
+  flex: 0 0 var(--story-w);
+  aspect-ratio: 3 / 4.1;
+  display: flex;
+  flex-direction: column;
+  border-radius: 4px;
+  background: oklch(0.995 0 0);
+  text-align: center;
   scroll-snap-align: start;
-  text-align: left;
-  color: var(--course-ink, var(--foreground));
-  transition: flex-basis 0.6s cubic-bezier(0.22, 1, 0.36, 1);
   outline: none;
+  /* Luz desde arriba a la derecha: la sombra cae larga hacia abajo a la izquierda. */
+  box-shadow:
+    -22px 34px 44px -26px rgb(0 0 0 / 0.32),
+    -6px 10px 16px -10px rgb(0 0 0 / 0.12),
+    0 1px 2px rgb(0 0 0 / 0.05);
+  transition:
+    transform 0.6s cubic-bezier(0.22, 1, 0.36, 1),
+    box-shadow 0.6s cubic-bezier(0.22, 1, 0.36, 1);
 }
-.course-panel-media {
-  position: absolute;
-  inset: 0;
+.story-head {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding: 26px 18px 0;
+}
+.story-title {
+  font-family: var(--font-sans);
+  font-size: 21px;
+  font-weight: 400;
+  line-height: 1.15;
+  letter-spacing: -0.01em;
+  color: var(--foreground);
+}
+.story-teacher {
+  font-size: 12px;
+  color: var(--muted-foreground);
+}
+.story-media {
+  position: relative;
+  flex: 1;
+  margin-top: -36px;
   overflow: hidden;
-  background: var(--secondary);
+  border-radius: 0 0 4px 4px;
+  /* La imagen nace del papel: arriba se funde con el blanco de la lámina. */
+  mask-image: linear-gradient(to bottom, transparent 0%, #000 34%);
 }
-.course-panel-media img,
-.course-sheet-media img {
+.story-media img {
   width: 100%;
   height: 100%;
   object-fit: cover;
+  object-position: center 70%;
   pointer-events: none;
-}
-.course-panel-media img {
-  transform: scale(1.04);
   transition: transform 0.9s cubic-bezier(0.22, 1, 0.36, 1);
 }
-.course-panel-index {
+.story-avatar {
   position: absolute;
-  top: 16px;
   left: 18px;
-  font-family: var(--font-mono);
-  font-size: 11px;
+  bottom: 18px;
+  z-index: 1;
+  width: 34px;
+  height: 34px;
+  border-radius: 999px;
+  object-fit: cover;
+  box-shadow: 0 0 0 2px oklch(0.995 0 0);
 }
-.course-panel-body {
+.story-price {
   position: absolute;
-  inset: auto 10px 10px;
-  display: flex;
-  flex-direction: column;
-  gap: 6px;
-  padding: 14px 16px;
-  border-radius: 12px;
-  background: color-mix(in oklab, var(--background) 82%, transparent);
-  backdrop-filter: blur(14px);
-}
-.course-panel-title {
-  font-family: var(--font-display);
-  font-size: 22px;
-  line-height: 1.1;
-}
-.course-panel-more {
-  display: grid;
-  grid-template-rows: 0fr;
-  opacity: 0;
-  transition:
-    grid-template-rows 0.5s cubic-bezier(0.22, 1, 0.36, 1),
-    opacity 0.4s;
-}
-.course-panel-more-inner {
-  display: flex;
-  flex-direction: column;
-  min-height: 0;
-  overflow: hidden;
-}
-.course-panel-tagline {
-  font-size: 13px;
-  line-height: 1.4;
-  color: var(--muted-foreground);
-}
-.course-panel-cta {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  margin-top: 8px;
-  font-size: 13px;
+  right: 16px;
+  bottom: 22px;
+  z-index: 1;
+  padding: 3px 10px;
+  border-radius: 999px;
+  background: color-mix(in oklab, oklch(0.995 0 0) 85%, transparent);
+  backdrop-filter: blur(8px);
+  font-size: 12px;
   font-weight: 600;
-}
-.course-panel-cta svg {
-  width: 14px;
-  height: 14px;
+  opacity: 0;
+  transform: translateY(6px);
+  transition:
+    opacity 0.4s,
+    transform 0.4s;
 }
 @media (hover: hover) and (pointer: fine) {
-  .course-panel:hover,
-  .course-panel:focus-visible {
-    flex-basis: var(--panel-open);
+  .story-card:hover,
+  .story-card:focus-visible {
+    transform: translateY(-10px);
+    box-shadow:
+      -30px 48px 54px -28px rgb(0 0 0 / 0.36),
+      -8px 14px 20px -12px rgb(0 0 0 / 0.14),
+      0 1px 2px rgb(0 0 0 / 0.05);
   }
-  .course-panel:hover .course-panel-media img,
-  .course-panel:focus-visible .course-panel-media img {
-    transform: scale(1);
+  .story-card:hover .story-media img,
+  .story-card:focus-visible .story-media img {
+    transform: scale(1.05);
   }
-  .course-panel:hover .course-panel-more,
-  .course-panel:focus-visible .course-panel-more {
-    grid-template-rows: 1fr;
+  .story-card:hover .story-price,
+  .story-card:focus-visible .story-price {
     opacity: 1;
+    transform: none;
   }
 }
 @media (hover: none), (pointer: coarse) {
-  /* En pantallas táctiles no hay «hover»: la información se ve siempre. */
-  .course-panel-more {
-    grid-template-rows: 1fr;
+  .story-price {
     opacity: 1;
-  }
-  .course-panel-tagline {
-    display: none;
+    transform: none;
   }
 }
-.course-panel:focus-visible .course-panel-media {
-  box-shadow: 0 0 0 3px var(--ring);
+.story-card:focus-visible {
+  outline: 2px solid var(--ring);
+  outline-offset: 4px;
 }
-.panels-bar {
+.stories-bar {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
-  gap: 18px;
+  justify-content: space-between;
+  gap: 20px;
   max-width: 1280px;
   margin-inline: auto;
-  padding: 4px max(16px, 32px) 0;
+  padding: 0 max(16px, 32px);
 }
-.panels-progress {
+.stories-mark {
+  width: 26px;
+  height: 26px;
+  border-radius: 6px;
+  background: linear-gradient(135deg, var(--accent), oklch(0.78 0.12 300));
+}
+.stories-progress {
   position: relative;
-  flex: 1;
+  width: clamp(80px, 16vw, 200px);
   height: 2px;
-  background: var(--border);
+  background: color-mix(in oklab, var(--foreground) 12%, transparent);
   overflow: hidden;
 }
-.panels-progress span {
+.stories-progress span {
   position: absolute;
   inset: 0;
   background: var(--foreground);
@@ -1014,9 +1030,11 @@ h1.hero-mega {
   transition: transform 0.3s;
 }
 @media (max-width: 640px) {
-  .panels {
-    --panel-w: 74vw;
-    --panel-h: min(118vw, 520px);
+  .stories {
+    --story-w: 72vw;
+  }
+  .story-title {
+    font-size: 20px;
   }
 }
 
