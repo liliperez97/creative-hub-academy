@@ -881,6 +881,20 @@ h1.hero-mega {
   inset: 0;
   overflow: hidden;
 }
+.course-media-tilt {
+  transform-style: preserve-3d;
+  will-change: transform;
+}
+.course-media-parallax {
+  position: absolute;
+  inset: -10% 0;
+}
+.course-media-glare {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  mix-blend-mode: soft-light;
+}
 
 /* ── Ficha del curso a pantalla completa ─────────────────────────────── */
 .course-sheet {
