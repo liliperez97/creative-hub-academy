@@ -984,43 +984,7 @@ h1.hero-mega {
   color: var(--accent);
 }
 
-/* ── Portadas de plastilina: el objeto bota al pasar el ratón ─────────── */
-/* Las portadas son fotos con el objeto centrado sobre un fondo liso. La foto entera se mueve,
-   pero con un zoom base del 20 % sus bordes nunca entran en el marco: como el fondo es liso,
-   solo se ve moverse el objeto. Con «reducir movimiento» la animación no se ejecuta. */
-.course-card .course-portrait-image {
-  transform: scale(1.2);
-  transform-origin: 50% 62%;
-}
-@media (hover: hover) and (prefers-reduced-motion: no-preference) {
-  .course-card:hover .course-portrait-image,
-  .course-card:focus-within .course-portrait-image {
-    animation: clay-bounce 1.5s cubic-bezier(0.37, 0, 0.3, 1) infinite;
-  }
-}
-@keyframes clay-bounce {
-  0%,
-  100% {
-    transform: scale(1.2);
-  }
-  /* Se aplasta para coger impulso. */
-  14% {
-    transform: scale(1.2) translateY(1.5%) scale(1.06, 0.93);
-  }
-  /* Salta estirándose. */
-  36% {
-    transform: scale(1.2) translateY(-3.5%) scale(0.96, 1.04) rotate(-1.5deg);
-  }
-  /* Arriba del todo, gira un poco hacia el otro lado. */
-  52% {
-    transform: scale(1.2) translateY(-4%) rotate(1.5deg);
-  }
-  /* Cae y se aplasta al tocar el suelo. */
-  72% {
-    transform: scale(1.2) translateY(1.5%) scale(1.07, 0.92);
-  }
-  /* Rebote pequeño hasta quedarse quieto. */
-  86% {
-    transform: scale(1.2) translateY(-1%) scale(0.99, 1.02) rotate(-0.5deg);
-  }
+/* Al pasar el ratón por la tarjeta, la portada se acerca un poco. */
+.course-card:hover .course-portrait-image {
+  transform: scale(1.045);
 }
