@@ -200,7 +200,7 @@ export function ScrollMarquee({
 }: {
   text: string;
   className?: string;
-  /** outline: a todo el ancho, alternando relleno y contorno. pill: dentro de una cápsula amarilla. */
+  /** outline: con bordes arriba y abajo, alternando relleno y contorno. pill: sin bordes, en relleno y cursiva. */
   variant?: "outline" | "pill";
 }) {
   const ref = useRef<HTMLDivElement>(null);

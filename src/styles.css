@@ -1101,14 +1101,10 @@ h1.hero-mega {
   object-fit: cover;
 }
 
-/* Franja dentro de una cápsula amarilla. */
+/* Franja de disciplinas a todo el ancho, sin fondo. */
 .pill-marquee {
-  width: min(1180px, calc(100% - 32px));
-  margin: 8px auto clamp(40px, 6vw, 72px);
+  margin: 8px 0 clamp(40px, 6vw, 72px);
   overflow: hidden;
-  border-radius: 999px;
-  background: var(--accent);
-  color: var(--accent-foreground);
   padding-block: 0.12em;
 }
 .pill-marquee .scroll-marquee-row {
