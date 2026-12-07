@@ -6,6 +6,7 @@ import {
   lastActivityAt,
   type EnrollmentActivity,
 } from "@/lib/emails/inactivity";
+import { resolveRecipient } from "@/lib/emails/resend.server";
 import { sendOnce } from "@/lib/emails/send-once";
 import {
   purchaseEmail,
@@ -278,5 +279,26 @@ describe("webhook y email de confirmación", () => {
       },
     });
     expect(response.status).toBe(200);
+  });
+});
+
+describe("resolveRecipient (modo pruebas EMAIL_TEST_TO)", () => {
+  it("sin dirección de pruebas, envía al destinatario real", () => {
+    expect(resolveRecipient("alumna@example.com", "Hola", "")).toEqual({
+      to: "alumna@example.com",
+      subject: "Hola",
+    });
+  });
+  it("con dirección de pruebas, desvía el email y dice a quién iba", () => {
+    expect(resolveRecipient("alumna@example.com", "Hola", "pruebas@example.com")).toEqual({
+      to: "pruebas@example.com",
+      subject: "[Prueba · para alumna@example.com] Hola",
+    });
+  });
+  it("si el destinatario ya es la dirección de pruebas, no cambia el asunto", () => {
+    expect(resolveRecipient("Pruebas@example.com", "Hola", "pruebas@example.com")).toEqual({
+      to: "Pruebas@example.com",
+      subject: "Hola",
+    });
   });
 });

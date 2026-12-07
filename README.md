@@ -202,7 +202,7 @@ Dos variables cambian según el entorno:
 - **`STRIPE_WEBHOOK_SECRET`**: cada entorno tiene su propio webhook en Stripe (Developers → Webhooks), con su propio secreto.
   - **Producción**: `https://creative-hub-academy.vercel.app/api/stripe/webhook`.
   - **Previews**: llevan `?x-vercel-protection-bypass=<código>` al final de la URL, porque Vercel protege las Previews con login. El código está en Vercel → Settings → Deployment Protection → Protection Bypass for Automation.
-- **`RESEND_API_KEY`**: la misma en Production y Preview. Sin dominio propio, Resend solo entrega al email de la cuenta de Resend. Para escribir a los alumnos hay que verificar un dominio en Resend y poner el remitente en `EMAIL_FROM`.
+- **`RESEND_API_KEY`**: la misma en Production y Preview. Sin dominio propio, Resend solo entrega al email de la cuenta de Resend. Para escribir a los alumnos hay que verificar un dominio en Resend y poner el remitente en `EMAIL_FROM`. Mientras tanto, `EMAIL_TEST_TO` (opcional) desvía todos los emails a una sola dirección, que debe ser la de la cuenta de Resend; el asunto indica a quién iban. Se deja vacía cuando haya dominio.
 
 ## Flujo de trabajo con ramas
 
