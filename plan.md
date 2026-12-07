@@ -135,9 +135,11 @@ Rama: `feature/emails`. La confirmación de compra depende de la Parte 2.
 
 Documentadas en [docs/mejoras-claude-code.md](docs/mejoras-claude-code.md):
 
-1. **Arrancar el proyecto en local.** Faltaban las claves de Supabase en el servidor y el proxy de la empresa bloqueaba las conexiones. Lovable no lo podía ver, porque funciona en sus propios servidores.
-2. **Vulnerabilidades de las dependencias.** Vite y Zod, actualizados con tests y build verificados.
-3. **Limpieza del código generado.** Archivos en una sola línea, código sin usar y la comprobación de admin repetida.
+1. **Emails con Resend.** Resend no estaba instalado y Administración no tenía acceso a los emails. Ahora hay tres emails con la identidad de la academia y la página Administración → Emails.
+2. **Códigos de descuento.** Manejar Stripe desde Lovable era complicado: webhook firmado, descuentos que hay que pedir expresamente a la API y el caso del código del 100 %.
+3. **Animaciones y scroll en la portada.** Iteradas en una rama con su Preview, descartando lo que no convencía sin tocar producción.
+
+Las tres primeras mejoras técnicas (arrancar en local, vulnerabilidades y limpieza del código) quedan resumidas al final del documento.
 
 - [x] Documentar cada mejora en `docs/mejoras-claude-code.md` con:
   - qué problema había;
