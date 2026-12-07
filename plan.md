@@ -1,6 +1,6 @@
 # Plan de trabajo — Academia Creativa
 
-Plan para las cuatro partes de la siguiente fase: entorno profesional, pagos con Stripe, emails con Resend y mejoras con Claude Code.
+Plan para las cuatro partes de la siguiente fase (entorno profesional, pagos con Stripe, emails con Resend y mejoras con Claude Code) y para las tres mejoras de producto que vinieron después (Parte 5).
 
 ## Punto de partida
 
@@ -126,7 +126,8 @@ Rama: `feature/emails`. La confirmación de compra depende de la Parte 2.
 
 - [x] Migración aplicada en Supabase.
 - [x] En la Preview: el email de prueba llega a Gmail. La clave de Resend tenía comillas en `.env` y en Vercel; ya está corregida.
-- [ ] Bienvenida con una cuenta de alumno nueva, y confirmación con una compra de prueba.
+- [x] Confirmación de compra: llegó con la compra de prueba del 4 de diciembre, con el código de descuento incluido.
+- [ ] Bienvenida con una cuenta de alumno nueva.
 
 ---
 
@@ -138,12 +139,45 @@ Documentadas en [docs/mejoras-claude-code.md](docs/mejoras-claude-code.md):
 2. **Vulnerabilidades de las dependencias.** Vite y Zod, actualizados con tests y build verificados.
 3. **Limpieza del código generado.** Archivos en una sola línea, código sin usar y la comprobación de admin repetida.
 
-
 - [x] Documentar cada mejora en `docs/mejoras-claude-code.md` con:
   - qué problema había;
   - por qué usar Claude Code y no Lovable;
   - el prompt exacto;
   - el resultado.
+
+---
+
+## Parte 5 — Tres mejoras de producto
+
+Hechas después de las cuatro partes, cada una en su rama y con su Pull Request.
+
+### 5.1 Página de Emails
+
+- [x] **Administración → Emails**: vista previa de las tres plantillas, botón «Enviarme una prueba» y lista de alumnos inactivos con envío del recordatorio (ver 3.4).
+
+### 5.2 Códigos de descuento (PR #6)
+
+- [x] Campo «Añadir código promocional» en Stripe Checkout (`allow_promotion_codes`). Los cupones y códigos se crean en el panel de Stripe.
+- [x] Cada compra guarda el código y lo descontado (`discount_code`, `discount_amount`). Migración `20261204141832_discount_codes.sql`, aplicada en Supabase.
+- [x] **Administración → Ventas** cuenta lo cobrado de verdad y muestra la tabla «Códigos de descuento». El email de confirmación incluye la línea del descuento.
+- [x] Un código del 100 % también da acceso (`no_payment_required`).
+- [x] Probado en la Preview con `ACADEMIACREATIVA20`.
+
+### 5.3 Portada con efecto wow (PR #7)
+
+Rama `feature/paneles`. Se probaron y descartaron los paneles verticales, el carrusel, la galería de láminas, la inclinación de las tarjetas y el bote de las portadas.
+
+- [x] Catálogo en cuadrícula. Cada tarjeta lleva directamente a la página del curso, y la portada y el título viajan hasta su sitio (View Transitions).
+- [x] Animaciones al hacer scroll con la librería `motion` (`src/components/motion-kit.tsx`):
+  - titulares que entran línea a línea;
+  - contadores;
+  - franja de disciplinas;
+  - pasos que se apilan;
+  - cierre con la palabra «creativa.».
+- [x] Zoom al hacer scroll: las portadas y la foto de Laura se alejan hasta su tamaño, y los testimonios se abren a todo el ancho.
+- [x] Portadas nuevas de Lovable (bodegones con pedestal) y, al pasar el ratón, el vídeo del objeto girando (`src/assets/cover-videos/<slug>.mp4`). La cámara de Dirección de arte además hace un flash.
+- [x] Todo respeta «reducir movimiento» del sistema.
+- [ ] Portadas y vídeos de Naming y Collage en el nuevo estilo: siguen con la portada antigua.
 
 ---
 

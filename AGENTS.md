@@ -14,10 +14,9 @@ The app source was imported from the user's ZIP (creative-academy-hub-main). Kee
 - Generate new persisted course keys through `courseTitleId`, insert new courses rather than overwriting a collision, and keep existing keys stable on title edits to preserve links and materials.
 - Resolve catalog presentation defaults by slug; preserve existing course JSON on saves because legacyCourseId authorizes previously uploaded material paths after course-key migration.
 - Apply the curated course cover set by slug in the catalog's presentation selector so public and signed-in views share imagery without changing persisted course data.
-- Use Embla for the featured-course carousel to support touch dragging, looping and accessible arrow controls.
 - Keep administrative student details as a full-page view within Alumnado with separate learning, access and support tabs; derive progress from unique existing lesson IDs rather than synthetic activity.
 - Resolve teacher imagery through a shared name-based presentation registry so the homepage and course pages use the same individual image without changing persisted course records.
 - Use a shared support panel and authenticated server functions for ticket conversations; RLS restricts replies to owners/admins and resolution to admins so both profiles show the same persisted state.
 
 - Keep homepage editorial artwork static and separate from the heading so decorative imagery cannot overlap navigation or text.
-- Show the homepage catalog as a grid whose cards link straight to `/cursos/$slug`; the clicked card gets the `course-cover` and `course-title` view-transition names so its cover and title morph into the course page. Homepage scroll animations live in `components/motion-kit.tsx` and respect reduced motion.
+- Show the homepage catalog as a grid whose cards link straight to `/cursos/$slug`; the clicked card gets the `course-cover` and `course-title` view-transition names so its cover and title morph into the course page. Homepage scroll animations live in `components/motion-kit.tsx` and respect reduced motion. Optional hover videos go in `assets/cover-videos/<slug>.mp4` and need no code change.
