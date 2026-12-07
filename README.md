@@ -63,6 +63,8 @@ Cada email se envía una sola vez: la base de datos guarda la fecha de envío.
 
 El proyecto se generó inicialmente con Lovable. Desde noviembre de 2026 se desarrolla directamente en este repositorio, con el flujo de ramas descrito más abajo.
 
+**Sobre el historial de commits.** Los commits del 16 de octubre al 17 de noviembre de 2026 los creó Lovable automáticamente (autores `gpt-engineer-app[bot]` y `Lovable`, con mensajes como «Changes»). No se han reescrito para no alterar el historial publicado. Desde el 17 de noviembre, cada commit explica qué cambia y todo entra en `main` mediante Pull Request.
+
 ## Cómo está organizado el código
 
 ```
@@ -183,13 +185,33 @@ Antes de abrir un Pull Request, los tests, los tipos y el lint tienen que pasar.
 
 ## Entornos y despliegue
 
-| Entorno                         | Se despliega desde                                               | Para qué                                     |
-| ------------------------------- | ---------------------------------------------------------------- | -------------------------------------------- |
-| **Local**                       | Tu ordenador                                                     | Desarrollar                                  |
-| **Staging** (Preview de Vercel) | Cualquier rama que no sea `main`. Cada rama tiene su propia URL. | Probar cambios antes de publicarlos          |
-| **Producción**                  | La rama `main`                                                   | La web real, la que usan Laura y los alumnos |
+| Entorno              | URL                                                                           | Se despliega desde                           | Para qué                                                   |
+| -------------------- | ----------------------------------------------------------------------------- | -------------------------------------------- | ---------------------------------------------------------- |
+| **Local**            | `http://localhost:8080`                                                       | Tu ordenador                                 | Desarrollar                                                |
+| **Previews de rama** | Una por rama: `creative-hub-academy-git-<rama>-lili-perez-builder.vercel.app` | Cualquier rama `feature/`, `fix/` o `chore/` | Ver cada cambio por separado                               |
+| **Staging**          | https://creative-hub-academy-git-staging-lili-perez-builder.vercel.app        | La rama `staging`                            | Probar el conjunto, con pagos y webhook, antes de publicar |
+| **Producción**       | https://creative-hub-academy.vercel.app                                       | La rama `main`                               | La web real, la que usan Laura y los alumnos               |
 
-Los tres entornos usan **el mismo proyecto de Supabase**, para simplificar. Lo que separa staging de producción es el código, no los datos.
+Todos los entornos usan **el mismo proyecto de Supabase**, para simplificar. Lo que separa staging de producción es el código y la configuración, no los datos.
+
+### Staging
+
+Staging es la rama `staging`, con una URL fija. Usa las variables de entorno de _Preview_ de Vercel, que son distintas de las de producción:
+
+| Variable                | Staging (Preview)                                                      | Producción                                                          |
+| ----------------------- | ---------------------------------------------------------------------- | ------------------------------------------------------------------- |
+| `STRIPE_WEBHOOK_SECRET` | El del webhook de Stripe que apunta a la URL de staging                | El del webhook de producción                                        |
+| `EMAIL_TEST_TO`         | El email de la cuenta de Resend: todos los emails de prueba llegan ahí | Vacía: cada email va a su destinatario (cuando haya dominio propio) |
+| Claves de Stripe        | Modo test                                                              | Modo test (de momento)                                              |
+
+Para llevar cambios a staging:
+
+```bash
+git switch staging
+git pull
+git merge main            # o la rama que quieras probar
+git push
+```
 
 > **Cuidado:** lo que hagas en local o en una Preview (registrar cuentas, comprar, borrar, dar accesos) cambia los datos reales. Prueba con cuentas de prueba propias y nunca borres ni edites datos de alumnos reales para probar algo. Las migraciones nuevas se aplican sobre la base de datos real: revísalas bien antes.
 
@@ -201,7 +223,7 @@ Dos variables cambian según el entorno:
 
 - **`STRIPE_WEBHOOK_SECRET`**: cada entorno tiene su propio webhook en Stripe (Developers → Webhooks), con su propio secreto.
   - **Producción**: `https://creative-hub-academy.vercel.app/api/stripe/webhook`.
-  - **Previews**: llevan `?x-vercel-protection-bypass=<código>` al final de la URL, porque Vercel protege las Previews con login. El código está en Vercel → Settings → Deployment Protection → Protection Bypass for Automation.
+  - **Staging**: `https://creative-hub-academy-git-staging-lili-perez-builder.vercel.app/api/stripe/webhook`. Si las Previews están protegidas con login, se añade `?x-vercel-protection-bypass=<código>` al final. El código está en Vercel → Settings → Deployment Protection → Protection Bypass for Automation.
 - **`RESEND_API_KEY`**: la misma en Production y Preview. Sin dominio propio, Resend solo entrega al email de la cuenta de Resend. Para escribir a los alumnos hay que verificar un dominio en Resend y poner el remitente en `EMAIL_FROM`. Mientras tanto, `EMAIL_TEST_TO` (opcional) desvía todos los emails a una sola dirección, que debe ser la de la cuenta de Resend; el asunto indica a quién iban. Se deja vacía cuando haya dominio.
 
 ## Flujo de trabajo con ramas
@@ -221,7 +243,7 @@ Dos variables cambian según el entorno:
    git push -u origin feature/nombre-corto
    ```
    Vercel crea una URL de Preview para esa rama.
-4. **Prueba en staging**, en la URL de Preview: el flujo completo, en ordenador y en móvil.
+4. **Prueba en la Preview de la rama** y, si el cambio toca pagos o emails, en **staging** (haz merge de la rama en `staging`): el flujo completo, en ordenador y en móvil.
 5. **Haz merge a `main`** cuando todo funcione. Vercel despliega a producción automáticamente.
 6. **Borra la rama** después del merge.
 
