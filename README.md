@@ -32,6 +32,8 @@ Hay tres tipos de usuario:
 
 El acceso a un curso se concede cuando la compra está pagada o cuando administración da acceso manualmente. Esas reglas viven en la base de datos (políticas de seguridad de Supabase), no solo en la interfaz.
 
+**Portada.** El catálogo se muestra en cuadrícula y cada tarjeta lleva a la página del curso, a la que viajan su portada y su título con una transición. Al pasar el ratón por una tarjeta se reproduce un vídeo corto del objeto de la portada girando. Al hacer scroll se animan los titulares, los contadores y los pasos, las portadas se alejan hasta su tamaño y los testimonios se abren a todo el ancho. Si el sistema tiene activado «reducir movimiento», las animaciones se desactivan.
+
 **Pagos.** El alumno compra con Stripe Checkout (de momento en modo test) y tiene acceso al momento. El webhook de Stripe registra la compra; si tarda, la página de éxito la activa igualmente. Una compra nunca se registra dos veces.
 
 **Códigos de descuento.** La página de pago de Stripe tiene el campo «Añadir código promocional». Los códigos se crean en el panel de Stripe, en **Catálogo de productos → Cupones**: primero el cupón (por ejemplo, 20 % o 10 €) y dentro de él uno o varios códigos (por ejemplo, `BLACKFRIDAY20`). Stripe controla las fechas, los límites de uso y los primeros pedidos. Cada compra guarda el código usado y lo descontado; se ven en **Administración → Ventas** y en el email de confirmación. Un código del 100 % también da acceso. Los códigos de modo test solo funcionan con las claves de test.
@@ -49,6 +51,7 @@ Cada email se envía una sola vez: la base de datos guarda la fecha de envío.
 | Parte                           | Tecnología                                                                                                                                           |
 | ------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------- |
 | Interfaz                        | [React 19](https://react.dev), [Tailwind CSS 4](https://tailwindcss.com), componentes [shadcn/ui](https://ui.shadcn.com) (Radix)                     |
+| Animaciones                     | [Motion](https://motion.dev) (animaciones al hacer scroll) y View Transitions del navegador                                                          |
 | Framework                       | [TanStack Start](https://tanstack.com/start) (rutas, renderizado en servidor y funciones de servidor) y [TanStack Query](https://tanstack.com/query) |
 | Build                           | [Vite 8](https://vite.dev) y [Nitro](https://nitro.build) (empaqueta el servidor para Vercel)                                                        |
 | Base de datos, login y archivos | [Supabase](https://supabase.com) (Postgres, Auth y Storage)                                                                                          |
@@ -75,13 +78,18 @@ src/
 │       └── admin.*          Panel de administración (cursos, alumnos, ventas)
 ├── components/              Componentes de la interfaz
 │   ├── site.tsx             Cabecera, pie y piezas comunes
+│   ├── course-catalog.tsx   Cuadrícula de cursos de la portada
+│   ├── motion-kit.tsx       Animaciones de la portada al hacer scroll
 │   ├── support-panel.tsx    Incidencias de soporte (alumno y admin)
 │   └── ui/                  Componentes base de shadcn/ui
 ├── lib/                     Lógica de la aplicación
 │   ├── *.functions.ts       Funciones que se ejecutan en el servidor (catálogo, soporte)
 │   ├── auth*.ts(x)          Sesión y roles
 │   ├── data.ts              Tipos y datos de presentación de los cursos
+│   ├── payments*.ts         Stripe: compra, webhook y códigos de descuento
+│   ├── emails/              Plantillas y envío de emails con Resend
 │   └── ...                  Reglas de progreso, soporte, certificados, etc.
+├── assets/cover-videos/     Vídeos de las portadas al pasar el ratón (uno por curso)
 ├── integrations/supabase/   Clientes de Supabase y tipos generados de la base de datos
 └── test/                    Tests
 
