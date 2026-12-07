@@ -198,11 +198,11 @@ Todos los entornos usan **el mismo proyecto de Supabase**, para simplificar. Lo 
 
 Staging es la rama `staging`, con una URL fija. Usa las variables de entorno de _Preview_ de Vercel, que son distintas de las de producción:
 
-| Variable                | Staging (Preview)                                                      | Producción                                                          |
-| ----------------------- | ---------------------------------------------------------------------- | ------------------------------------------------------------------- |
-| `STRIPE_WEBHOOK_SECRET` | El del webhook de Stripe que apunta a la URL de staging                | El del webhook de producción                                        |
-| `EMAIL_TEST_TO`         | El email de la cuenta de Resend: todos los emails de prueba llegan ahí | Vacía: cada email va a su destinatario (cuando haya dominio propio) |
-| Claves de Stripe        | Modo test                                                              | Modo test (de momento)                                              |
+| Variable                | Staging (Preview)                                            | Producción                                                                                                                          |
+| ----------------------- | ------------------------------------------------------------ | ----------------------------------------------------------------------------------------------------------------------------------- |
+| `STRIPE_WEBHOOK_SECRET` | El del webhook de Stripe que apunta a la URL de staging      | El del webhook de producción                                                                                                        |
+| `EMAIL_TEST_TO`         | El email de la cuenta de Resend: todos los emails llegan ahí | También el email de la cuenta de Resend mientras no haya dominio propio. Cuando lo haya, se vacía y cada email va a su destinatario |
+| Claves de Stripe        | Modo test                                                    | Modo test (de momento)                                                                                                              |
 
 Para llevar cambios a staging:
 

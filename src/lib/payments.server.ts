@@ -30,6 +30,17 @@ export function supabaseEnrollmentStore(db: SupabaseClient<Database>): Enrollmen
       return data;
     },
     async markPaid({ userId, courseId, sessionId, amountPaid, discountCode, discountAmount }) {
+      // Si la fila ya existía de otra compra (acceso revocado, pago anterior…), sus marcas de
+      // email son de esa compra: se vacían para que esta nueva tenga su confirmación. Solo se
+      // tocan filas de otra sesión de pago, así que si el webhook y la página de éxito llegan a
+      // la vez, la segunda no vuelve a abrir un email que la primera ya ha enviado.
+      const reset = await db
+        .from("enrollments")
+        .update({ confirmation_email_sent_at: null, reminder_sent_at: null })
+        .eq("user_id", userId)
+        .eq("course_id", courseId)
+        .or(`stripe_session_id.is.null,stripe_session_id.neq.${sessionId}`);
+      if (reset.error) throw reset.error;
       // Una fila por alumno y curso: si ya existía (pago fallido, acceso revocado…), se actualiza.
       const { data, error } = await db
         .from("enrollments")
