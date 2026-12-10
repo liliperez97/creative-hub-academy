@@ -183,6 +183,17 @@ Rama `feature/paneles`. Se probaron y descartaron los paneles verticales, el car
 
 ---
 
+## Parte 6 — Entrega a Laura
+
+Rama: `docs/entrega`. Índice en [docs/README.md](docs/README.md).
+
+- [x] Documentación técnica (`docs/tecnica.md`): arquitectura, diagrama del modelo de datos, variables de entorno, arranque en local y cinco decisiones técnicas.
+- [x] Guía de uso no técnica para Laura y Sara (`docs/guia-de-uso.md`).
+- [x] Documento de entrega al cliente (`docs/entrega-al-cliente.md`): accesos, alcance y fase 2, pasos antes de cobrar y plan de mantenimiento.
+- [ ] Dar a Laura acceso a GitHub, Vercel, Supabase, Stripe y Resend, y crear las cuentas de administración de Laura y Sara.
+
+---
+
 ## Orden de trabajo
 
 1. **Parte 1**, en la rama `chore/entorno`. A partir de aquí, todo pasa por Pull Request.

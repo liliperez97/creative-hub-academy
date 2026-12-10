@@ -4,6 +4,8 @@ Plataforma de cursos online de diseño, branding, ilustración y motion graphics
 
 Los visitantes exploran el catálogo y compran cursos. Los alumnos siguen las lecciones a su ritmo y descargan su certificado. Laura y su equipo gestionan cursos, alumnos, ventas e incidencias desde un panel de administración.
 
+> **Documentación completa:** [docs/README.md](docs/README.md) es el índice principal, con la [documentación técnica](docs/tecnica.md), la [guía de uso para Laura y Sara](docs/guia-de-uso.md) y el [documento de entrega al cliente](docs/entrega-al-cliente.md).
+
 ---
 
 ## Índice
